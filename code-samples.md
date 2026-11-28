@@ -547,28 +547,27 @@ http_response_code($ok ? 200 : 401);
 
 **Status:** Available.
 
-Upload many files in parallel. The plan limit is on **encoding**, not on
-upload. If **complete** returns `429` with the code `encode_concurrency_limit`,
-every encode slot is busy: your file is already stored, the upload stays open,
-and you call complete again after `Retry-After` seconds. Never cancel the
-upload. Never upload the file again.
+Keep up to 10 uploads open per project. **Complete** answers `202` for every
+valid upload, even when the encoder is busy. The video waits in a shared queue
+and shows `processing` until it is ready. The sample below only retries a
+`429 rate_limited` answer. Never cancel a finished upload. Never upload the file
+again.
 
-The full pattern, with pacing for large imports:
+The full pattern:
 [Direct upload → Uploading many videos (bulk import)](/direct-upload#uploading-many-videos-bulk-import).
 
 ### Node.js (18 or later) — complete with retry
 
-This function wraps complete. On `429 encode_concurrency_limit` it waits the
-`Retry-After` seconds and calls complete again, with the same parts, until the
-answer is `202`.
+This function wraps complete. On `429` it waits the `Retry-After` seconds and
+calls complete again, with the same parts, until the answer is `202`.
 
 ```js
 const SEGMNT_BASE_URL = process.env.SEGMNT_BASE_URL ?? "https://api.segmnt.cloud";
 const { SEGMNT_API_KEY, PROJECT_ID } = process.env;
 if (!SEGMNT_API_KEY || !PROJECT_ID) throw new Error("Set SEGMNT_API_KEY and PROJECT_ID first.");
 
-// Complete with retry. A 429 encode_concurrency_limit means the file is stored
-// and every encode slot is busy. Keep the upload. Never cancel it.
+// Complete with retry. A 429 is a rate limit: wait, then send the same request.
+// The upload is not lost. Never cancel a finished upload.
 async function completeWithRetry(uploadId, parts) {
   for (;;) {
     const res = await fetch(
@@ -583,17 +582,15 @@ async function completeWithRetry(uploadId, parts) {
       },
     );
     if (res.status === 429) {
-      const problem = await res.json();
-      if (problem.code === "encode_concurrency_limit") {
-        // Retry-After is in seconds (60). It says when a slot may be free.
-        const waitSeconds = Number(res.headers.get("Retry-After") ?? 60);
-        console.log(`Encode slots busy. ${uploadId} is stored. Retrying in ${waitSeconds}s.`);
-        await new Promise((r) => setTimeout(r, waitSeconds * 1000));
-        continue; // Same upload, same parts.
-      }
+      // Retry-After is in seconds. Default to 60 if the header is missing.
+      const waitSeconds = Number(res.headers.get("Retry-After") ?? 60);
+      console.log(`Rate limited. ${uploadId} is not lost. Retrying in ${waitSeconds}s.`);
+      await res.body?.cancel();
+      await new Promise((r) => setTimeout(r, waitSeconds * 1000));
+      continue; // Same upload, same parts.
     }
     if (!res.ok) throw new Error(`complete failed for ${uploadId}: ${res.status} ${await res.text()}`);
-    return res.json(); // 202: the video is processing.
+    return res.json(); // 202: the video is processing or queued.
   }
 }
 
@@ -613,10 +610,11 @@ Run the completes one after another, as here, or a few in parallel. Either way,
 each loop only retries its own upload. Wait for each `video.ready` webhook
 before you embed the video.
 
-Verification: our API tests (release v0.20.0) cover the `429
-encode_concurrency_limit` path this sample handles — the file stored, the upload
-open, `Retry-After: 60`. The retry loop above was run against a scripted
-429-then-202 sequence. It has not yet been run against a live account.
+Verification (release v0.21.0 code): the API test "complete never refuses: with
+the pool full the video is accepted as queued" covers the `202` answer, and "a
+queued video is listed as processing" covers the status. The retry loop above
+was run against a scripted 429-then-202 sequence. It has not been run against a
+live account, so the `429` path is unverified against a live key.
 
 ## Next steps
 

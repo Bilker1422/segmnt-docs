@@ -162,7 +162,7 @@ Notes:
 | Verified domains | 1 | 3 | Per plan |
 | Projects | 1 | 3 | Per plan |
 | Highest quality | 720p | 1080p | Per plan (4K is Coming soon) |
-| Videos encoding at the same time | 1 | 2 | Per plan (Starter 2, Pro 3, Agency 4) |
+| Uploads open at once, per project | 10 | 10 | 10 |
 | Our logo on the player | Shown | — | Per plan |
 
 - The monthly counters (new uploads and watched minutes) reset at the start of
@@ -178,14 +178,18 @@ Notes:
 - Paid plan numbers come from the plan catalog. Paid plans are not on sale yet;
   see [Plans, payment and the paid-plan whitelist](/billing) for the prices and
   how to join the paid-plan whitelist.
-- **Videos encoding at the same time** (`maxConcurrentEncodes`) is the number of
-  videos that can encode at the same time in your whole account, over all
-  projects together. It limits **encoding only**. It does not limit uploads:
-  you can store many files at the same time. When every encode slot is busy,
-  the complete-upload call answers `429 encode_concurrency_limit`. The file is
-  already stored and nothing is lost. Wait the `Retry-After` seconds, then
-  call complete again. See
+- **Encoding has no slot limit for your account.** Videos from all customers go
+  into one shared encode queue. They start in arrival order as the encoder has
+  room. A complete-upload for a valid upload always answers `202`, even when many
+  videos are waiting. A waiting video shows `processing` until it is ready. How
+  long a video waits depends on the queue, so we do not promise a time. See
   [Uploading many videos (bulk import)](/direct-upload#uploading-many-videos-bulk-import).
+- **Uploads open at once** is the number of uploads a project can have open
+  (created, not yet completed, not expired). The eleventh create answers
+  `429 too_many_open_uploads`. Complete or cancel one open upload, then create
+  again. A completed upload is no longer open, even while its video encodes.
+- The `maxConcurrentEncodes` field in the `limits` response is still returned.
+  Nothing uses it to hold back your uploads or your videos.
 
 ## 4. Quality weighting
 
@@ -214,11 +218,9 @@ the action that would pass it. It can happen on:
 | Create a project | `POST /v1/projects` |
 | Add a domain | `POST /v1/projects/{projectId}/domains` |
 
-The encode limit does not work like the limits above. It never refuses a file
-and never answers `403`. When all your encode slots are busy, complete-upload
-answers `429 encode_concurrency_limit`: the file is stored, and you call
-complete again after the `Retry-After` seconds. Your plan sets the number of
-slots (see the table in section 3). For the full pattern, see
+The encode queue does not work like the limits above. It never refuses a file
+and never answers `403`. A complete-upload for a valid upload answers `202`.
+The video waits in the shared queue as `processing`. For the full pattern, see
 [Uploading many videos (bulk import)](/direct-upload#uploading-many-videos-bulk-import).
 
 What stops depends on the plan:
@@ -259,6 +261,7 @@ the text. The `type` field links to `https://docs.segmnt.cloud/errors/{code}`.
 | 403 | `plan_limit_reached` | Over a plan limit (stored, upload, watched, domain or project) | Delete something, wait for the period to end, or upgrade. |
 | 405 | `method_not_allowed` | Wrong method for the URL | Use `GET`. |
 | 404 | `not_found` | Wrong project id, or the key is for another project | Check the ids. |
+| 429 | `too_many_open_uploads` | The project already has 10 uploads open | Complete or cancel one open upload, then create again. |
 
 ## Tested against the current release
 
@@ -273,13 +276,12 @@ were added in v0.19.0 (23 Oct 2026). Our API unit tests cover them, including
 that `remaining` is `null` when a limit does not exist and `0` when the account
 is at or past a limit.
 
-Checked on 18 Nov 2026 (release v0.20.0):
+Checked against the code for release v0.21.0, 28 Nov 2026:
 
-- The encode-concurrency values above (Free 1, Starter 2, Pro 3, Agency 4,
-  Pilot 2) match the plan catalog of release v0.20.0.
-- The `429 encode_concurrency_limit` path — the file is stored, the upload
-  stays open, the video stays `uploading`, `Retry-After: 60` — is covered by
-  our API tests.
+- Complete-upload for a valid upload answers `202`. Nothing in the complete path
+  answers `429` because the encoder is busy.
+- The 10-open-uploads limit is checked when an upload is created, for every plan.
+- No plan value for `maxConcurrentEncodes` is used to hold back an upload or a video.
 
 The full path (a project key and a session, the weighted stored total, watched
 minutes, the plan limits and the `403 plan_limit_reached` cases on upload,
