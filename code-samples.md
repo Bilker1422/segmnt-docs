@@ -1,6 +1,6 @@
 ---
-title: "Code samples: upload, status, playback token and webhooks"
-description: Copy-paste samples for the four calls most integrations need. Raw cURL first, then Node.js, Python and PHP. Each sample starts with a config block.
+title: "Code samples: upload, status, playback token, webhooks and bulk import"
+description: Copy-paste samples for the calls most integrations need. Raw cURL first, then Node.js, Python and PHP. Each sample starts with a config block.
 icon: "code"
 ---
 
@@ -542,6 +542,81 @@ $rawBody = file_get_contents('php://input');
 $ok = verify_segmnt_signature($secret, $_SERVER['HTTP_SEGMNT_SIGNATURE'] ?? null, $rawBody);
 http_response_code($ok ? 200 : 401);
 ```
+
+## 5. Upload many videos at once (bulk import)
+
+**Status:** Available.
+
+Upload many files in parallel. The plan limit is on **encoding**, not on
+upload. If **complete** returns `429` with the code `encode_concurrency_limit`,
+every encode slot is busy: your file is already stored, the upload stays open,
+and you call complete again after `Retry-After` seconds. Never cancel the
+upload. Never upload the file again.
+
+The full pattern, with pacing for large imports:
+[Direct upload → Uploading many videos (bulk import)](/direct-upload#uploading-many-videos-bulk-import).
+
+### Node.js (18 or later) — complete with retry
+
+This function wraps complete. On `429 encode_concurrency_limit` it waits the
+`Retry-After` seconds and calls complete again, with the same parts, until the
+answer is `202`.
+
+```js
+const SEGMNT_BASE_URL = process.env.SEGMNT_BASE_URL ?? "https://api.segmnt.cloud";
+const { SEGMNT_API_KEY, PROJECT_ID } = process.env;
+if (!SEGMNT_API_KEY || !PROJECT_ID) throw new Error("Set SEGMNT_API_KEY and PROJECT_ID first.");
+
+// Complete with retry. A 429 encode_concurrency_limit means the file is stored
+// and every encode slot is busy. Keep the upload. Never cancel it.
+async function completeWithRetry(uploadId, parts) {
+  for (;;) {
+    const res = await fetch(
+      `${SEGMNT_BASE_URL}/v1/projects/${PROJECT_ID}/uploads/${uploadId}/complete`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${SEGMNT_API_KEY}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ parts }),
+      },
+    );
+    if (res.status === 429) {
+      const problem = await res.json();
+      if (problem.code === "encode_concurrency_limit") {
+        // Retry-After is in seconds (60). It says when a slot may be free.
+        const waitSeconds = Number(res.headers.get("Retry-After") ?? 60);
+        console.log(`Encode slots busy. ${uploadId} is stored. Retrying in ${waitSeconds}s.`);
+        await new Promise((r) => setTimeout(r, waitSeconds * 1000));
+        continue; // Same upload, same parts.
+      }
+    }
+    if (!res.ok) throw new Error(`complete failed for ${uploadId}: ${res.status} ${await res.text()}`);
+    return res.json(); // 202: the video is processing.
+  }
+}
+
+// Drive a whole import. Upload the files first (sample 1), keep each upload's
+// parts, then run the completes. The loop paces itself on Retry-After.
+const uploads = [
+  { uploadId: "upl_FIRST", parts: [{ partNumber: 1, etag: "\"first\"" }] },
+  { uploadId: "upl_SECOND", parts: [{ partNumber: 1, etag: "\"second\"" }] },
+];
+for (const { uploadId, parts } of uploads) {
+  const video = await completeWithRetry(uploadId, parts);
+  console.log(`${uploadId} -> ${video.id} is ${video.status}.`);
+}
+```
+
+Run the completes one after another, as here, or a few in parallel. Either way,
+each loop only retries its own upload. Wait for each `video.ready` webhook
+before you embed the video.
+
+Verification: our API tests (release v0.20.0) cover the `429
+encode_concurrency_limit` path this sample handles — the file stored, the upload
+open, `Retry-After: 60`. The retry loop above was run against a scripted
+429-then-202 sequence. It has not yet been run against a live account.
 
 ## Next steps
 

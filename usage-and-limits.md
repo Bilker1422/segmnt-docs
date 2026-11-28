@@ -162,6 +162,7 @@ Notes:
 | Verified domains | 1 | 3 | Per plan |
 | Projects | 1 | 3 | Per plan |
 | Highest quality | 720p | 1080p | Per plan (4K is Coming soon) |
+| Videos encoding at the same time | 1 | 2 | Per plan (Starter 2, Pro 3, Agency 4) |
 | Our logo on the player | Shown | — | Per plan |
 
 - The monthly counters (new uploads and watched minutes) reset at the start of
@@ -177,6 +178,14 @@ Notes:
 - Paid plan numbers come from the plan catalog. Paid plans are not on sale yet;
   see [Plans, payment and the paid-plan whitelist](/billing) for the prices and
   how to join the paid-plan whitelist.
+- **Videos encoding at the same time** (`maxConcurrentEncodes`) is the number of
+  videos that can encode at the same time in your whole account, over all
+  projects together. It limits **encoding only**. It does not limit uploads:
+  you can store many files at the same time. When every encode slot is busy,
+  the complete-upload call answers `429 encode_concurrency_limit`. The file is
+  already stored and nothing is lost. Wait the `Retry-After` seconds, then
+  call complete again. See
+  [Uploading many videos (bulk import)](/direct-upload#uploading-many-videos-bulk-import).
 
 ## 4. Quality weighting
 
@@ -204,6 +213,13 @@ the action that would pass it. It can happen on:
 | Get a playback link | `POST /v1/projects/{projectId}/videos/{videoId}/playback-tokens` |
 | Create a project | `POST /v1/projects` |
 | Add a domain | `POST /v1/projects/{projectId}/domains` |
+
+The encode limit does not work like the limits above. It never refuses a file
+and never answers `403`. When all your encode slots are busy, complete-upload
+answers `429 encode_concurrency_limit`: the file is stored, and you call
+complete again after the `Retry-After` seconds. Your plan sets the number of
+slots (see the table in section 3). For the full pattern, see
+[Uploading many videos (bulk import)](/direct-upload#uploading-many-videos-bulk-import).
 
 What stops depends on the plan:
 
@@ -256,6 +272,14 @@ The plan, limits and `remaining` fields on `GET /v1/projects/{projectId}/usage`
 were added in v0.19.0 (23 Oct 2026). Our API unit tests cover them, including
 that `remaining` is `null` when a limit does not exist and `0` when the account
 is at or past a limit.
+
+Checked on 18 Nov 2026 (release v0.20.0):
+
+- The encode-concurrency values above (Free 1, Starter 2, Pro 3, Agency 4,
+  Pilot 2) match the plan catalog of release v0.20.0.
+- The `429 encode_concurrency_limit` path — the file is stored, the upload
+  stays open, the video stays `uploading`, `Retry-After: 60` — is covered by
+  our API tests.
 
 The full path (a project key and a session, the weighted stored total, watched
 minutes, the plan limits and the `403 plan_limit_reached` cases on upload,

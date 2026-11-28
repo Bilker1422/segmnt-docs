@@ -1,6 +1,6 @@
 ---
 title: Direct upload
-description: Send a video straight to storage with pre-signed multipart URLs, then complete the upload. Node.js, Python and PHP/Laravel examples.
+description: Send a video straight to storage with pre-signed multipart URLs, then complete the upload. Node.js, Python and PHP/Laravel examples, plus the bulk-import pattern for many videos.
 icon: "upload"
 ---
 
@@ -113,6 +113,11 @@ Answer: `202` with the video, now with `status: "processing"`.
 Complete is safe to retry. If the upload is already complete, you get `202` with
 the current video.
 
+A complete call can answer `429` with the code `encode_concurrency_limit`:
+every encode slot of your plan is busy. Your file is **already stored**. Wait
+the `Retry-After` seconds, then call complete again. Do not cancel and do not
+upload again. See [Uploading many videos (bulk import)](#uploading-many-videos-bulk-import).
+
 ## Step 4: Wait for the result
 
 The video goes `processing` then `ready` (or `failed`). Poll
@@ -138,6 +143,56 @@ Answer: `204`. The parts and the video are removed. Calling it again is safe.
 If the upload is already complete, you get `409 upload_closed`.
 Open uploads that are not completed are removed after `expiresAt`.
 
+## Uploading many videos (bulk import)
+
+You can move a whole library in one run: hundreds of files, the same 4 steps
+for each. Three rules keep the run safe.
+
+**1. Upload in parallel.** Create uploads and send parts for many files at the
+same time. The plan limit is on **encoding**, not on upload. Storage takes all
+your files. The number of uploads is not limited by your encode slots.
+
+**2. Retry complete when the encode slots are busy.** Complete is the moment a
+video asks for an encode slot. Your plan sets how many videos encode at the
+same time: Free 1, Starter 2, Pro 3, Agency 4. The count is for the whole
+account, over all projects. See [Usage and plan limits](/usage-and-limits).
+When every slot is busy, complete answers `429 encode_concurrency_limit`:
+
+- Your file is **already stored**. Complete joins the parts before it asks for
+  a slot. Nothing failed and nothing is lost. The upload stays open and the
+  video stays `uploading`.
+- Wait the number of seconds in the `Retry-After` header (60), then call
+  complete again for the **same** upload, with the **same** parts. Repeat until
+  complete returns `202`.
+- Do **not** cancel the upload. Cancel removes the stored parts and the video,
+  and you must upload the whole file again.
+- Do **not** upload the file again. It creates a second video and a second
+  upload.
+
+An open upload expires 24 hours after it was created (`expiresAt`). Complete
+each upload before then, even when encode slots were busy for hours. The
+`Retry-After` waits are short next to that window.
+
+**3. Track each video to the end.** Use the [`video.ready` webhook](/webhooks),
+or poll `GET /v1/projects/{projectId}/videos/{videoId}`, until each video is
+`ready` or `failed`. A `failed` video names the file to check. Do not embed a
+video before it is `ready`.
+
+For a copy-paste retry loop that honours `Retry-After`, see
+[Code samples](/code-samples).
+
+### How long a bulk import takes
+
+Upload speed does not set the total time. Encoding does. A rough rule:
+
+> total time ≈ (number of videos ÷ encode slots) × average encode time
+
+Example: 120 videos, a Starter plan with 2 slots, and 10 minutes of encoding
+per video: (120 ÷ 2) × 10 = 600 minutes, about 10 hours. Your files can all sit
+in storage long before the last video is ready.
+
+Encode time grows with the length and the quality of the source file.
+
 ## Errors
 
 Errors use `application/problem+json`. Use the `code` field in your code, not the text.
@@ -153,6 +208,7 @@ Errors use `application/problem+json`. Use the `code` field in your code, not th
 | complete | 400 | `invalid_request` | `parts` list is not valid | Fix the request. |
 | complete | 400 | `invalid_parts` | The part list is not the whole upload: a part is missing, listed twice, or above the part count. The `detail` names the part, for example `part 2 is missing.`. When the parts cannot be joined, the `detail` says the upload did not arrive correctly and asks you to upload the file again. | Upload the named part, or every part if the `detail` asks for it, then complete again with the full list. The upload stays open. |
 | complete | 409 | `upload_closed` | Upload was cancelled or expired | Start a new upload. |
+| complete | 429 | `encode_concurrency_limit` | Every encode slot of your plan is busy. The file is already stored. The upload stays open. | Wait `Retry-After` seconds (60), then call complete again with the same parts. Do not cancel. Do not upload again. |
 | cancel | 409 | `upload_closed` | Upload is already complete | Nothing to cancel. |
 | browser create/complete | 403 | `origin_mismatch` | The upload token is for another domain | Send the request from the verified domain the token names. |
 | browser create/complete | 403 | `content_type_not_allowed` | The upload token does not allow this file type | Upload the content type the token allows. |
@@ -168,7 +224,7 @@ Errors on the part `PUT` come from storage, not from our API. See the next secti
 | Create | Yes, with `Idempotency-Key` | Same key returns the same upload. Without a key, a retry makes a second video. |
 | Part `PUT` | Yes | Send the same part again. The last one wins. Use the newest ETag. Retry on network errors, `5xx` and `429` with a growing wait (1 s, 2 s, 4 s). |
 | Part `PUT` returns `403` | No | The URL expired, or the part size did not match the signed `Content-Length`. Start a new upload. |
-| Complete | Yes | Same body. If the answer was lost, send it again. |
+| Complete | Yes | Same body. If the answer was lost, send it again. After `429 encode_concurrency_limit`, wait `Retry-After` (60), then send it again. |
 | Cancel | Yes | Always `204` for a cancelled upload. |
 
 Do not retry `400`, `401`, `403` and `404` from the API without a change.
