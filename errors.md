@@ -121,7 +121,7 @@ CDN are marked **CDN**.
 | 409 | `payg_not_available` | **Coming soon:** Pay-As-You-Go for uploads is not on this plan. | Change the plan, or leave the upload setting off. | No |
 | 409 | `conflict` | We could not get a unique key prefix (a rare race). **Coming soon:** the member changed while you were working. | Send the request again. For a member change, reload the member and try again. | Key-prefix race: yes, once. Member change: after you reload |
 | 429 | `rate_limited` | You sent too many requests in one minute. See [Rate limits](#rate-limits). | Wait the number of seconds in `Retry-After`, then retry. | Yes, after `Retry-After` |
-| 429 | `too_many_open_uploads` | **Coming soon:** this account already has 10 uploads open. | Finish or cancel one upload, then try again. An expired upload frees its slot. | Not until an upload is finished, cancelled or expired. It has no `Retry-After` |
+| 429 | `too_many_open_uploads` | This project already has 10 uploads open. | Finish or cancel one upload, then try again. An expired upload frees its slot. | Not until an upload is finished, cancelled or expired. It has no `Retry-After` |
 | 500 | `internal_error` | We could not finish the request. | Try again later. | Yes, with backoff |
 | 502 | `provider_error` | The sign-in provider returned an error. | Try again later. | Yes, with backoff |
 | 502 | `billing_provider_error` | The payment provider did not answer. | Try again later. | Yes, with backoff |
@@ -199,7 +199,7 @@ same token. Create tokens on your server each time you show a video. See
 
 ## Retry rule of thumb
 
-- **Retry** `429` after `Retry-After`. Retry `5xx` with backoff. **Coming soon:** the one `429`
+- **Retry** `429` after `Retry-After`. Retry `5xx` with backoff. The one `429`
   without a header is `too_many_open_uploads`: wait until one upload ends.
 - **Do not retry** `400`, `401`, `403`, `404`, `405` or `409` as they are. Fix the
   request, get a new credential or token, or wait for the state to change. The
