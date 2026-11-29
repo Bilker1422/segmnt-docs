@@ -59,7 +59,6 @@ curl "$BASE/v1/projects/$PROJECT_ID/usage?from=2026-10-01&to=2026-10-14" \
     "verifiedDomains": 1,
     "projects": 1,
     "maxDurationSeconds": 3600,
-    "maxConcurrentEncodes": 1,
     "maxQuality": 720,
     "whiteLabel": false
   },
@@ -124,7 +123,6 @@ curl "$BASE/v1/billing/plan" \
     "verifiedDomains": 1,
     "projects": 1,
     "maxDurationSeconds": 3600,
-    "maxConcurrentEncodes": 1,
     "maxQuality": 720,
     "whiteLabel": false
   },
@@ -188,8 +186,8 @@ Notes:
   (created, not yet completed, not expired). The eleventh create answers
   `429 too_many_open_uploads`. Complete or cancel one open upload, then create
   again. A completed upload is no longer open, even while its video encodes.
-- The `maxConcurrentEncodes` field in the `limits` response is still returned.
-  Nothing uses it to hold back your uploads or your videos.
+- The `limits` response has no per-plan encode limit. Nothing holds back your
+  uploads or your videos because of your plan.
 
 ## 4. Quality weighting
 
@@ -281,7 +279,7 @@ Checked against the code for release v0.21.0, 28 Nov 2026:
 - Complete-upload for a valid upload answers `202`. Nothing in the complete path
   answers `429` because the encoder is busy.
 - The 10-open-uploads limit is checked when an upload is created, for every plan.
-- No plan value for `maxConcurrentEncodes` is used to hold back an upload or a video.
+- No plan value is used to hold back an upload or a video.
 
 The full path (a project key and a session, the weighted stored total, watched
 minutes, the plan limits and the `403 plan_limit_reached` cases on upload,
