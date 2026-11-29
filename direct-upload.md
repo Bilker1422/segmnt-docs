@@ -145,6 +145,91 @@ Answer: `204`. The parts and the video are removed. Calling it again is safe.
 If the upload is already complete, you get `409 upload_closed`.
 Open uploads that are not completed are removed after `expiresAt`.
 
+## Resume an interrupted upload
+
+> **Status: Available.** See [Feature status](/status).
+
+If the connection drops, the page reloads, or a part link expires, you do not
+need to start again. Ask for the upload status, send only the parts that are
+missing, then complete the upload.
+
+1. **Get the status.** Call `GET` on the upload.
+2. **Check each part.** A part with `"uploaded": true` is already in storage.
+   Keep its `etag` if the answer has one. A part with `"uploaded": false` has a
+   new `url`. Send that part.
+3. **PUT the missing parts.** Use the new `url`. Send the part's `sizeBytes` as
+   `Content-Length`. Keep the `ETag` of each part.
+4. **Complete.** Send the parts with their ETags. You can also send only the
+   part numbers, or an empty body (`{}`). If an ETag is missing, we read that
+   part from storage.
+
+The status call:
+
+```bash
+curl "$BASE/v1/projects/$PROJECT/uploads/$UPLOAD" \
+  -H "Authorization: Bearer $SEGMNT_KEY"
+```
+
+Answer (`200`), shortened:
+
+```json
+{
+  "id": "upl_2bN6rD",
+  "status": "open",
+  "expiresAt": "2026-10-12T07:00:00Z",
+  "partSizeBytes": 104857600,
+  "partCount": 3,
+  "recommendedParallelism": 4,
+  "video": { "id": "vid_9xR4tL", "status": "uploading", "...": "..." },
+  "parts": [
+    { "partNumber": 1, "sizeBytes": 104857600, "uploaded": true, "etag": "\"abc...\"" },
+    { "partNumber": 2, "sizeBytes": 104857600, "uploaded": false, "url": "https://..." },
+    { "partNumber": 3, "sizeBytes": 52428800, "uploaded": false, "url": "https://..." }
+  ]
+}
+```
+
+What the answer means:
+
+- `url` is only in the answer for a part that is missing, or that was stored at
+  the wrong size. A part that is already stored has no `url`.
+- `recommendedParallelism` is 4. Send at most 4 parts at a time.
+- Each new `url` works for up to 4 hours, and never past `expiresAt`. Get the
+  status again if a link expires.
+- A `completed` or `failed` upload returns the `video` and an empty `parts`
+  list. A completed upload is done: poll the video or wait for the webhook. A
+  failed video has a `failure.code`. Start a new upload to try again.
+- An `aborted` upload, or an open upload past its `expiresAt`, returns
+  `409 upload_closed`. Start a new upload. A completed or failed upload keeps
+  returning its video, also after `expiresAt`.
+
+If the complete call returns `400 invalid_parts`, a part is missing or was
+stored at the wrong size. The `detail` names the part when it can. The upload
+stays open. Use the `detail` to fix the part, then complete again.
+
+If the `detail` says the upload did not arrive correctly, it does not name a
+part. Call the status again, PUT each part that has a `url`, then complete
+again. If no part has a `url`, start a new upload.
+
+**Browser upload token.** A token can call `GET` for its own upload. A token
+past its expiry still works for its own upload, while the upload is open and
+before its `expiresAt`. After that, the token gets `401 unauthorized`. A token
+can never create another upload or read another upload.
+
+**Rate limit.** `GET` allows 30 calls a minute for each upload ID. A `429`
+answer has a `Retry-After` header. Wait that many seconds, then try again.
+
+| Where | Status | `code` | Meaning | What to do |
+| --- | --- | --- | --- | --- |
+| status | 404 | `not_found` | Wrong project or upload ID | Check the IDs. |
+| status | 409 | `upload_closed` | Upload was cancelled, or it is past `expiresAt` | Start a new upload. |
+| status | 401 | `unauthorized` | Token expired, or the key is wrong | Get a new token, or check the key. |
+| status | 429 | `rate_limited` | More than 30 status calls a minute for this upload | Wait `Retry-After` seconds. |
+| status | 503 | `storage_unavailable` | Video storage is temporarily unavailable | Wait a short time, then call the status again. |
+| complete | 400 | `invalid_parts` | A part is missing or stored at the wrong size, or the parts could not be joined | Follow the steps above for the `detail`, then complete again. |
+| complete | 429 | `rate_limited` or `encode_concurrency_limit` | Too many complete calls, or too many videos are processing for your plan. The upload stays open | Wait `Retry-After` seconds, then complete again. |
+| complete | 503 | `storage_unavailable` | Video storage is temporarily unavailable. The upload is not lost | Wait a short time, then complete again. |
+
 ## Uploading many videos (bulk import)
 
 You can move a whole library in one run: hundreds of files, the same 4 steps
@@ -222,7 +307,7 @@ Errors on the part `PUT` come from storage, not from our API. See the next secti
 | --- | --- | --- |
 | Create | Yes, with `Idempotency-Key` | Same key returns the same upload. Without a key, a retry makes a second video. |
 | Part `PUT` | Yes | Send the same part again. The last one wins. Use the newest ETag. Retry on network errors, `5xx` and `429` with a growing wait (1 s, 2 s, 4 s). |
-| Part `PUT` returns `403` | No | The URL expired, or the part size did not match the signed `Content-Length`. Start a new upload. |
+| Part `PUT` returns `403` | Yes, with a new URL | The URL expired, or the part size did not match the signed `Content-Length`. Ask for the [upload status](#resume-an-interrupted-upload) and resend only the parts that get a new `url`. |
 | Complete | Yes | Same body. A complete for a finished upload answers `202` again. If the answer was lost, send it again. After `429 rate_limited`, wait `Retry-After`, then send it again. |
 | Cancel | Yes | Always `204` for a cancelled upload. |
 
