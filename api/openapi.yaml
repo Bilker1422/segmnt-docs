@@ -687,7 +687,9 @@ paths:
         `403` with `code` = `plan_limit_reached` and `limit` = `monthly_uploads_cap`.
         To go higher, contact support. Free and Pilot (by invitation) stop at their included hours
         and return `403` with `limit` = `monthly_uploads`. Upload hours count the
-        processing hours of new uploads, as on the usage page. The stored-hours
+        processing hours of new uploads, as on the usage page. Extra upload hours
+        are recorded at 10 SAR per hour, before VAT; automatic billing for them
+        is coming soon. The stored-hours
         limit, the file size, the video length and the encode limit still apply.
 
         Rate limits: a call that uses a project API key is not limited per IP.
@@ -1203,6 +1205,12 @@ paths:
         negative) and `percent` (`null` when there is no limit). `processed_hours`
         comes from the upload ledger, so it is never a made-up number. No price
         is returned; this endpoint reports usage and limits only.
+
+        Upload hours past the plan's included hours are shown here by the
+        `upload_hours` meter. The account owner also gets an e-mail when upload
+        hours reach 80% of the included hours, at 100%, and for each extra hour
+        after that. Extra upload hours are recorded at 10 SAR per hour, before
+        VAT; automatic billing for them is coming soon.
       security:
         - session: []
       responses:
