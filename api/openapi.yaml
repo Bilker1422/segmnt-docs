@@ -499,6 +499,7 @@ paths:
         - Domains
       operationId: listDomains
       summary: List domains
+      description: Newest first, at most 100 domains.
       responses:
         '200':
           description: Domains of the project.
@@ -525,7 +526,9 @@ paths:
       description: |
         Adds a domain in `pending` status. Create the DNS TXT record from
         `verification`, then call the verify route. Free accounts can have one
-        verified domain.
+        verified domain. A project can hold at most 25 domains, pending and
+        verified together; the 26th answers `409 domain_limit_reached`.
+        Remove a domain to add another.
       requestBody:
         required: true
         content:
