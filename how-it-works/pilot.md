@@ -20,8 +20,9 @@ higher limits than the Free plan, and it needs no card.
 | Projects | 3 |
 
 - When the 30 days end, the account returns to its plan, usually Free.
-- Our team sets up each pilot by hand. The 30 days count from the day the
-  account was created. We set up each pilot on a new account.
+- Our team sets up each pilot by hand. We set up each pilot on a new account.
+- Your pilot lasts 30 days. The 30 days start when we switch your pilot on.
+  They do not start when you create your account.
 
 ## Why
 
