@@ -43,6 +43,7 @@
             "pages": [
               "integration-guide",
               "direct-upload",
+              "organizations",
               "manage-videos",
               "embed-a-video",
               "playback-tokens",
