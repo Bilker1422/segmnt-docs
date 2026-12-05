@@ -1048,6 +1048,10 @@ paths:
         - Domains
       operationId: verifyDomain
       summary: Check the DNS record and verify a domain
+      description: |
+        Checks the TXT record once, at once. We also check a pending domain by ourselves for 3
+        days (see `autoCheck`); this call does not restart that schedule. At most one lookup per
+        domain every 10 seconds: a call inside that window returns the current state.
       responses:
         '200':
           description: Check done. `status` is `verified` when the TXT record was found, otherwise still `pending`.
@@ -2509,6 +2513,8 @@ components:
         - verification
         - createdAt
         - verifiedAt
+        - lastCheckedAt
+        - autoCheck
       properties:
         id:
           type: string
@@ -2551,6 +2557,21 @@ components:
           oneOf:
             - $ref: '#/components/schemas/Timestamp'
             - type: 'null'
+        lastCheckedAt:
+          description: When we last read the DNS answer for this domain. `null` until the first check.
+          oneOf:
+            - $ref: '#/components/schemas/Timestamp'
+            - type: 'null'
+        autoCheck:
+          type: string
+          enum:
+            - active
+            - stopped
+          description: |
+            `active` while we still check the TXT record by ourselves (every 5 minutes for the
+            first hour, then hourly, for 3 days after the domain was added). `stopped` when a
+            pending domain is past that window; use the check endpoint to check at once.
+            Any other domain reports `active`.
     UploadInput:
       type: object
       required:
