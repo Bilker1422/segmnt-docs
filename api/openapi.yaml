@@ -27,6 +27,11 @@ tags:
     description: |
       How many projects an account can have depends on its plan: Free and
       Starter 1, Pro and Pilot (by invitation) 3, Agency 25. Agencies use one project per client.
+  - name: Organizations
+    description: |
+      People and roles. A person can belong to more than one organization and
+      switch between them. Members have one role each: owner, admin,
+      developer, billing or viewer. Dashboard session only.
   - name: API keys
     description: Server-side keys. Each key belongs to one project.
   - name: Domains
@@ -286,6 +291,463 @@ paths:
                 $ref: '#/components/schemas/Me'
         '401':
           $ref: '#/components/responses/Unauthorized'
+  /v1/organizations:
+    get:
+      tags:
+        - Organizations
+      operationId: listOrganizations
+      summary: List my organizations
+      description: |
+        Every organization the signed-in person belongs to, oldest membership
+        first, and the organization this session acts as. A person can belong
+        to more than one organization; each browser session acts as one.
+      security:
+        - session: []
+      responses:
+        '200':
+          description: The caller's organizations.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - organizations
+                  - activeAccountId
+                properties:
+                  organizations:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                        - accountId
+                        - name
+                        - role
+                      properties:
+                        accountId:
+                          type: string
+                        name:
+                          type: string
+                        role:
+                          $ref: '#/components/schemas/OrgRole'
+                  activeAccountId:
+                    type: string
+                    description: The organization this session acts as.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /v1/session/organization:
+    post:
+      tags:
+        - Organizations
+      operationId: switchOrganization
+      summary: Switch organization
+      description: |
+        Makes this session act as another organization the caller belongs to.
+        Only this browser session changes; other sessions of the same person
+        keep their organization. An unknown organization gets the same `403`
+        as one the caller is not a member of.
+      security:
+        - session: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - accountId
+              properties:
+                accountId:
+                  type: string
+                  minLength: 1
+      responses:
+        '200':
+          description: The session now acts as this organization.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - activeAccountId
+                  - role
+                properties:
+                  activeAccountId:
+                    type: string
+                  role:
+                    $ref: '#/components/schemas/OrgRole'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: The caller is not a member of that organization (`code` is `not_member`).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /v1/organization/members:
+    get:
+      tags:
+        - Organizations
+      operationId: listOrganizationMembers
+      summary: List members
+      description: |
+        Members of the organization this session acts as, oldest first. Every
+        role except `billing` may read the list. `seatsLimit` is `null`
+        (no seat limit today).
+      security:
+        - session: []
+      responses:
+        '200':
+          description: The members.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - members
+                  - seatCount
+                  - seatsLimit
+                properties:
+                  members:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/OrganizationMember'
+                  seatCount:
+                    type: integer
+                    minimum: 0
+                  seatsLimit:
+                    type:
+                      - integer
+                      - 'null'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/MemberForbidden'
+  /v1/organization/members/{userId}:
+    parameters:
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: string
+    patch:
+      tags:
+        - Organizations
+      operationId: changeOrganizationMemberRole
+      summary: Change a member's role
+      description: |
+        Owners and admins may change roles. An admin cannot change an owner or
+        make someone an owner. The organization always keeps at least one
+        owner. The new role applies from the member's next request.
+        Sending the member's current role changes nothing and returns `200`.
+      security:
+        - session: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - role
+              properties:
+                role:
+                  $ref: '#/components/schemas/OrgRole'
+      responses:
+        '200':
+          description: The member with the new role.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrganizationMember'
+        '400':
+          description: '`role` is missing (`invalid_request`) or not a known role (`invalid_role`).'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/MemberForbidden'
+        '404':
+          description: No such member in this organization (`code` is `not_found`).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          $ref: '#/components/responses/MemberConflict'
+    delete:
+      tags:
+        - Organizations
+      operationId: removeOrganizationMember
+      summary: Remove a member
+      description: |
+        Owners and admins may remove members. The person's account and the
+        organization's API keys stay. To remove yourself, use
+        `POST /v1/organization/leave`.
+      security:
+        - session: []
+      responses:
+        '204':
+          description: Member removed.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/MemberForbidden'
+        '404':
+          description: No such member in this organization (`code` is `not_found`).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: |
+            `code` is `last_owner` (the organization must keep one owner),
+            `use_leave` (you targeted yourself), or `conflict` (the member
+            changed meanwhile; reload and retry).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /v1/organization/leave:
+    post:
+      tags:
+        - Organizations
+      operationId: leaveOrganization
+      summary: Leave the organization
+      description: |
+        Removes the caller from the organization this session acts as. Every
+        role may leave, except the last owner.
+      security:
+        - session: []
+      responses:
+        '204':
+          description: You left the organization.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/MemberForbidden'
+        '409':
+          $ref: '#/components/responses/MemberConflict'
+  /v1/organization/invitations:
+    get:
+      tags:
+        - Organizations
+      operationId: listOrganizationInvitations
+      summary: List invitations
+      description: |
+        Invitations of the organization this session acts as, newest first.
+        Pending ones only, unless `status=all`. Every role except `billing`
+        may read the list.
+      security:
+        - session: []
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - all
+          description: Send `all` to include accepted, revoked and expired invitations.
+      responses:
+        '200':
+          description: The invitations.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - invitations
+                properties:
+                  invitations:
+                    type: array
+                    items:
+                      allOf:
+                        - $ref: '#/components/schemas/OrganizationInvitation'
+                        - type: object
+                          required:
+                            - invitedBy
+                          properties:
+                            invitedBy:
+                              type: string
+                              description: Name of the person who invited, or their e-mail if no name is set.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/InviteForbidden'
+    post:
+      tags:
+        - Organizations
+      operationId: createOrganizationInvitation
+      summary: Invite a member
+      description: |
+        Sends an invitation e-mail. The link is valid for 7 days. Owners and
+        admins may invite; only an owner may invite another owner.
+      security:
+        - session: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - email
+                - role
+              properties:
+                email:
+                  type: string
+                  format: email
+                role:
+                  $ref: '#/components/schemas/OrgRole'
+      responses:
+        '201':
+          description: Invitation created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvitationSent'
+        '400':
+          description: '`email` is not valid (`invalid_request`) or `role` is unknown (`invalid_role`).'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: |
+            `code` is `forbidden` (your role cannot invite), `owner_required`
+            (only an owner may invite an owner), `banned_account`, or
+            `invitee_unavailable` (this address cannot be invited).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: '`code` is `already_member` or `invite_exists` (a pending invitation for this e-mail exists).'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /v1/organization/invitations/{invitationId}/revoke:
+    parameters:
+      - $ref: '#/components/parameters/InvitationId'
+    post:
+      tags:
+        - Organizations
+      operationId: revokeOrganizationInvitation
+      summary: Revoke an invitation
+      description: The link stops working at once. Only a pending invitation can be revoked.
+      security:
+        - session: []
+      responses:
+        '204':
+          description: Invitation revoked.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/InviteForbidden'
+        '404':
+          $ref: '#/components/responses/InvitationNotFound'
+        '409':
+          $ref: '#/components/responses/InvitationNotPending'
+  /v1/organization/invitations/{invitationId}/resend:
+    parameters:
+      - $ref: '#/components/parameters/InvitationId'
+    post:
+      tags:
+        - Organizations
+      operationId: resendOrganizationInvitation
+      summary: Resend an invitation
+      description: |
+        Sends a new link and restarts the 7-day validity. The old link stops
+        working. Only a pending invitation that has not expired can be resent.
+      security:
+        - session: []
+      responses:
+        '200':
+          description: Invitation sent again.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvitationSent'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/InviteForbidden'
+        '404':
+          $ref: '#/components/responses/InvitationNotFound'
+        '409':
+          $ref: '#/components/responses/InvitationNotPending'
+  /v1/invitations/accept:
+    post:
+      tags:
+        - Organizations
+      operationId: acceptOrganizationInvitation
+      summary: Accept an invitation
+      description: |
+        Joins the organization with the token from the invitation e-mail. The
+        caller must be signed in with the e-mail address the invitation was
+        sent to. This session then acts as the joined organization. If the
+        caller is already a member, the invitation is closed and
+        `alreadyMember` is `true`.
+      security:
+        - session: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - token
+              properties:
+                token:
+                  type: string
+                  minLength: 1
+      responses:
+        '200':
+          description: Joined.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - accountId
+                  - role
+                properties:
+                  accountId:
+                    type: string
+                  role:
+                    $ref: '#/components/schemas/OrgRole'
+                  alreadyMember:
+                    type: boolean
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: '`code` is `email_mismatch` (sign in with the invited e-mail) or `banned_account`.'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: The link is not valid or was already used or revoked (`code` is `invalid_token`).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '410':
+          description: The invitation has expired (`code` is `invite_expired`). Ask for a new one.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /v1/projects:
     get:
       tags:
@@ -1501,6 +1963,13 @@ components:
       schema:
         type: string
         pattern: ^[a-z0-9_-]+$
+    InvitationId:
+      name: invitationId
+      in: path
+      required: true
+      schema:
+        type: string
+        pattern: ^[A-Za-z0-9_-]+$
     ProjectId:
       name: projectId
       in: path
@@ -1566,6 +2035,41 @@ components:
         examples:
           - t=1791648000,v1=5f2b...
   responses:
+    MemberForbidden:
+      description: |
+        Not allowed. `code` is `forbidden` (your role cannot do this),
+        `owner_required` (only an owner can do this), or `owner_immutable`
+        (an admin cannot change an owner).
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    MemberConflict:
+      description: |
+        `code` is `last_owner` (the organization must keep one owner) or
+        `conflict` (the member changed meanwhile; reload and retry).
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    InviteForbidden:
+      description: Not allowed. `code` is `forbidden` (your role cannot do this) or `banned_account`.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    InvitationNotFound:
+      description: No such invitation in this organization (`code` is `not_found`).
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    InvitationNotPending:
+      description: The invitation is no longer pending (`code` is `invite_not_pending`).
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
     AuthNotConfigured:
       description: Sign-in is not configured in this environment (`code` is `not_configured`).
       content:
@@ -1670,6 +2174,86 @@ components:
             for example `monthly_uploads_cap`. The playback CDN does not send this
             field for a blocked or over-limit project. It does send it for `quality`
             and `white_label` refusals.
+    OrgRole:
+      type: string
+      enum:
+        - owner
+        - admin
+        - developer
+        - billing
+        - viewer
+      description: A member's role in one organization.
+    OrganizationMember:
+      type: object
+      required:
+        - userId
+        - email
+        - displayName
+        - role
+        - joinedAt
+      properties:
+        userId:
+          type: string
+        email:
+          type:
+            - string
+            - 'null'
+        displayName:
+          type:
+            - string
+            - 'null'
+        role:
+          $ref: '#/components/schemas/OrgRole'
+        joinedAt:
+          $ref: '#/components/schemas/Timestamp'
+    OrganizationInvitation:
+      type: object
+      required:
+        - id
+        - email
+        - role
+        - status
+        - createdAt
+        - expiresAt
+      properties:
+        id:
+          type: string
+        email:
+          type: string
+        role:
+          $ref: '#/components/schemas/OrgRole'
+        status:
+          type: string
+          enum:
+            - pending
+            - accepted
+            - revoked
+            - expired
+          description: A pending invitation past its expiry reads as `expired`.
+        createdAt:
+          $ref: '#/components/schemas/Timestamp'
+        expiresAt:
+          $ref: '#/components/schemas/Timestamp'
+    InvitationSent:
+      type: object
+      required:
+        - id
+        - email
+        - role
+        - expiresAt
+        - mailSent
+      properties:
+        id:
+          type: string
+        email:
+          type: string
+        role:
+          $ref: '#/components/schemas/OrgRole'
+        expiresAt:
+          $ref: '#/components/schemas/Timestamp'
+        mailSent:
+          type: boolean
+          description: '`false` when the e-mail could not be sent. The invitation still exists; resend it later.'
     Timestamp:
       type: string
       format: date-time
