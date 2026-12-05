@@ -90,7 +90,7 @@ Playback is locked to a domain, so add the host that will show the videos.
 
    العربية: انسخ اسم السجل وقيمته ولا تُعِد كتابتهما؛ يبدأ الاسم بشرطة سفلية `_`.
 
-4. Click **Verify**. The status becomes **Verified** when the record is found.
+4. segmnt checks the record automatically for 3 days and marks the domain Verified when it finds it. To check at once, click **Check now**.
 
 Only a **verified** domain stops someone else from adding the same hostname. A
 claim you do not verify is removed after **14 days**, and the hostname becomes

@@ -75,10 +75,10 @@ A free account can verify one domain.
 
    العربية: انسخ اسم السجل وقيمته ولا تُعِد كتابتهما؛ يبدأ الاسم بشرطة سفلية `_`.
 
-4. Click **Verify**.
+4. segmnt checks the record automatically for 3 days and marks the domain Verified when it finds it. To check at once, click **Check now**.
 
-DNS changes can take time to spread. If **Verify** fails, wait and click it
-again.
+DNS changes can take time to spread. If the domain is not verified yet, wait and
+click **Check now** again.
 
 Expected output: the domain shows the status **Verified** in the dashboard.
 

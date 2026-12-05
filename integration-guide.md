@@ -58,7 +58,7 @@ Name:  _segmnt-verify.courses.example.com
 Value: segmnt-verify=b41c09e2f7a3d6c1
 ```
 
-4. Click **Verify**. The status becomes **Verified** when the record is found.
+4. segmnt checks the record automatically for 3 days and marks the domain Verified when it finds it. To check at once, click **Check now**.
 
 > **Copy the record — do not retype it.** The name starts with an underscore
 > (`_`). In Arabic text a leading underscore can be shown at the wrong end of
