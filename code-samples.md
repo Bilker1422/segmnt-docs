@@ -1,5 +1,5 @@
 ---
-title: "Code samples: upload, status, playback token, webhooks and bulk import"
+title: "Code samples: upload, token, webhooks"
 description: Copy-paste samples for the calls most integrations need. Raw cURL first, then Node.js, Python and PHP. Each sample starts with a config block.
 icon: "code"
 ---

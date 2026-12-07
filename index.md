@@ -1,5 +1,6 @@
 ---
-title: segmnt docs
+title: "API docs: upload, encode and stream video"
+sidebarTitle: Overview
 description: segmnt is video infrastructure. Upload through one API and we encode, store, secure and stream it on your own domain. Use it for a course platform — or any product that needs video.
 icon: "house"
 ---
@@ -73,6 +74,15 @@ We only document features that are **available**. Where a feature is **Beta** or
 [Feature status](/status).
 
 The website uses the same labels and the same meanings.
+
+## About segmnt
+
+The main website has the product pages:
+
+- [segmnt.cloud](https://segmnt.cloud) — what segmnt is and who it is for.
+- [Pricing](https://segmnt.cloud/pricing) — the plans and what each one costs.
+- [Use cases](https://segmnt.cloud/use-cases) — how teams use segmnt.
+- [Compare](https://segmnt.cloud/compare) — segmnt next to other video platforms.
 
 ## Get support
 

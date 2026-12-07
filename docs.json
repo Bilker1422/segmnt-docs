@@ -23,6 +23,28 @@
   "icons": {
     "library": "lucide"
   },
+  "navbar": {
+    "links": [
+      {
+        "label": "segmnt.cloud",
+        "href": "https://segmnt.cloud",
+        "icon": "arrow-up-right-from-square"
+      }
+    ]
+  },
+  "footer": {
+    "links": [
+      {
+        "header": "segmnt",
+        "items": [
+          { "label": "Home", "href": "https://segmnt.cloud" },
+          { "label": "Pricing", "href": "https://segmnt.cloud/pricing" },
+          { "label": "Use cases", "href": "https://segmnt.cloud/use-cases" },
+          { "label": "Compare", "href": "https://segmnt.cloud/compare" }
+        ]
+      }
+    ]
+  },
   "redirects": [
     {
       "source": "/errors/:code",
