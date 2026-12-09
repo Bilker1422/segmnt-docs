@@ -1,6 +1,6 @@
 ---
 title: Direct upload
-description: Send a video straight to storage with pre-signed multipart URLs, then complete the upload. Node.js, Python and PHP/Laravel examples, plus the bulk-import pattern for many videos.
+description: "Upload a video straight to storage with pre-signed URLs, then complete it. Node.js, Python and PHP/Laravel examples."
 icon: "upload"
 ---
 

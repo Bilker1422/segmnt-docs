@@ -87,6 +87,9 @@ paths:
           description: The API is not ready.
         4XX:
           description: Client error.
+      x-mint:
+        metadata:
+          description: Check whether the API is up. Returns 200 when it is up and 503 when it is not ready.
   /auth/providers:
     get:
       tags:
@@ -187,6 +190,9 @@ paths:
           $ref: '#/components/responses/NotFound'
         '503':
           $ref: '#/components/responses/AuthNotConfigured'
+      x-mint:
+        metadata:
+          description: Start an SSO sign-in in the browser. Redirects to the provider's sign-in page, then back to your return_to page.
   /auth/{provider}/callback:
     parameters:
       - $ref: '#/components/parameters/AuthProviderId'
@@ -257,6 +263,9 @@ paths:
                 $ref: '#/components/schemas/Problem'
         '503':
           $ref: '#/components/responses/AuthNotConfigured'
+      x-mint:
+        metadata:
+          description: Finish an SSO sign-in. The provider redirects the browser here. The API checks the request, creates the account on first sign-in, and sets the session cookie.
   /auth/logout:
     post:
       tags:
@@ -334,6 +343,9 @@ paths:
                     description: The organization this session acts as.
         '401':
           $ref: '#/components/responses/Unauthorized'
+      x-mint:
+        metadata:
+          description: List the organizations the signed-in person belongs to, and the one this browser session acts as.
   /v1/session/organization:
     post:
       tags:
@@ -384,6 +396,9 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
+      x-mint:
+        metadata:
+          description: Switch this browser session to another organization you belong to. Other sessions keep their organization.
   /v1/organization/members:
     get:
       tags:
@@ -478,6 +493,9 @@ paths:
                 $ref: '#/components/schemas/Problem'
         '409':
           $ref: '#/components/responses/MemberConflict'
+      x-mint:
+        metadata:
+          description: Change a member's role. Owners and admins may do this. The organization always keeps at least one owner.
     delete:
       tags:
         - Organizations
@@ -748,6 +766,9 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
+      x-mint:
+        metadata:
+          description: Join an organization with the token from the invitation e-mail. You must be signed in with the invited e-mail address.
   /v1/projects:
     get:
       tags:
@@ -768,6 +789,9 @@ paths:
                 $ref: '#/components/schemas/ProjectList'
         '401':
           $ref: '#/components/responses/Unauthorized'
+      x-mint:
+        metadata:
+          description: List the projects in the account, newest first.
     post:
       tags:
         - Projects
@@ -794,6 +818,9 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
+      x-mint:
+        metadata:
+          description: Create a project. How many projects an account can have depends on its plan.
   /v1/projects/{projectId}:
     parameters:
       - $ref: '#/components/parameters/ProjectId'
@@ -813,6 +840,9 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-mint:
+        metadata:
+          description: Get one project by its ID.
     patch:
       tags:
         - Projects
@@ -841,6 +871,9 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-mint:
+        metadata:
+          description: Rename a project and update its white-label branding. At least one field is required.
     delete:
       tags:
         - Projects
@@ -886,6 +919,9 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-mint:
+        metadata:
+          description: List the API keys of a project. The secret is never returned here.
     post:
       tags:
         - API keys
@@ -930,6 +966,9 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-mint:
+        metadata:
+          description: Create a server-side API key for a project. The secret is shown only once. We store only a hash of it.
   /v1/projects/{projectId}/api-keys/{keyId}:
     parameters:
       - $ref: '#/components/parameters/ProjectId'
@@ -953,6 +992,9 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-mint:
+        metadata:
+          description: Revoke an API key. Requests that use the key get 401 right away.
   /v1/projects/{projectId}/domains:
     parameters:
       - $ref: '#/components/parameters/ProjectId'
@@ -1023,6 +1065,9 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
+      x-mint:
+        metadata:
+          description: Add a domain in pending status. Create the DNS TXT record, then verify it. A project can hold up to 25 domains.
   /v1/projects/{projectId}/domains/{domainId}:
     parameters:
       - $ref: '#/components/parameters/ProjectId'
@@ -1039,6 +1084,9 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-mint:
+        metadata:
+          description: Remove a domain from a project. New tokens for it are refused. Tokens already issued work until they expire.
   /v1/projects/{projectId}/domains/{domainId}/verify:
     parameters:
       - $ref: '#/components/parameters/ProjectId'
@@ -1065,6 +1113,9 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-mint:
+        metadata:
+          description: Check the DNS TXT record for a domain now. We also check pending domains by ourselves for 3 days.
   /v1/projects/{projectId}/upload-tokens:
     parameters:
       - $ref: '#/components/parameters/ProjectId'
@@ -1115,6 +1166,9 @@ paths:
           $ref: '#/components/responses/TooManyRequests'
         '503':
           description: Upload signing keys are not configured (`upload_not_configured`).
+      x-mint:
+        metadata:
+          description: Create a short-lived, single-use token so a browser can upload one file. Your server creates it with the project API key.
   /v1/projects/{projectId}/uploads:
     parameters:
       - $ref: '#/components/parameters/ProjectId'
@@ -1198,6 +1252,9 @@ paths:
           $ref: '#/components/responses/TooManyRequests'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
+      x-mint:
+        metadata:
+          description: Create a video in uploading status and get one pre-signed PUT URL per part. Send each part straight to storage.
   /v1/projects/{projectId}/uploads/{uploadId}:
     parameters:
       - $ref: '#/components/parameters/ProjectId'
@@ -1217,6 +1274,9 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
+      x-mint:
+        metadata:
+          description: Cancel an upload and remove its uploaded parts. The video ends as failed with the upload_cancelled code.
   /v1/projects/{projectId}/uploads/{uploadId}/complete:
     parameters:
       - $ref: '#/components/parameters/ProjectId'
@@ -1299,6 +1359,9 @@ paths:
                 $ref: '#/components/schemas/Problem'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
+      x-mint:
+        metadata:
+          description: Finish a multipart upload and start encoding. The video moves to processing. Safe to retry.
   /v1/projects/{projectId}/videos:
     parameters:
       - $ref: '#/components/parameters/ProjectId'
@@ -1329,6 +1392,9 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-mint:
+        metadata:
+          description: List the videos in a project, newest first.
   /v1/projects/{projectId}/videos/{videoId}:
     parameters:
       - $ref: '#/components/parameters/ProjectId'
@@ -1349,6 +1415,9 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-mint:
+        metadata:
+          description: Get one video and its processing status.
     patch:
       tags:
         - Videos
@@ -1392,6 +1461,9 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-mint:
+        metadata:
+          description: Delete a video's original, renditions and thumbnail, and stop playback. Playback stops within about a minute.
   /v1/demo/playback:
     get:
       tags:
@@ -1438,6 +1510,9 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
+      x-mint:
+        metadata:
+          description: Create a short-lived playback token for the demo video on the marketing demo page. Public, no key, rate limited per IP.
   /v1/projects/{projectId}/videos/{videoId}/playback-tokens:
     parameters:
       - $ref: '#/components/parameters/ProjectId'
@@ -1477,6 +1552,9 @@ paths:
           $ref: '#/components/responses/Conflict'
         '429':
           $ref: '#/components/responses/TooManyRequests'
+      x-mint:
+        metadata:
+          description: Create a signed playback token for one video. Call this from your server each time you show the video to a viewer.
   /v1/projects/{projectId}/videos/{videoId}/preview-token:
     parameters:
       - $ref: '#/components/parameters/ProjectId'
@@ -1515,6 +1593,9 @@ paths:
           $ref: '#/components/responses/Conflict'
         '429':
           $ref: '#/components/responses/TooManyRequests'
+      x-mint:
+        metadata:
+          description: Create a short-lived preview token so the dashboard can preview a video in our player. Session sign-in only, no API key.
   /v1/projects/{projectId}/webhook-endpoints:
     parameters:
       - $ref: '#/components/parameters/ProjectId'
@@ -1541,6 +1622,9 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-mint:
+        metadata:
+          description: List the webhook endpoints of a project. The signing secret is never returned here.
     post:
       tags:
         - Webhooks
@@ -1587,6 +1671,9 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-mint:
+        metadata:
+          description: Add a webhook endpoint to a project. Up to 5 per project. The host must be a public address, or the call returns 400.
   /v1/projects/{projectId}/webhook-endpoints/{endpointId}:
     parameters:
       - $ref: '#/components/parameters/ProjectId'
@@ -1608,6 +1695,9 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-mint:
+        metadata:
+          description: Remove a webhook endpoint from a project.
   /v1/projects/{projectId}/usage:
     parameters:
       - $ref: '#/components/parameters/ProjectId'
@@ -1662,6 +1752,9 @@ paths:
                 $ref: '#/components/schemas/AccountPlan'
         '401':
           $ref: '#/components/responses/Unauthorized'
+      x-mint:
+        metadata:
+          description: Get the account's current plan, its limits and its usage.
   /v1/usage/summary:
     get:
       tags:
@@ -1691,6 +1784,9 @@ paths:
                 $ref: '#/components/schemas/UsageSummary'
         '401':
           $ref: '#/components/responses/Unauthorized'
+      x-mint:
+        metadata:
+          description: 'Read the account''s plan limits and usage, plus the last three closed months. Read-only: it returns usage and limits, not prices.'
   /v1/billing/plans:
     get:
       tags:
@@ -1715,6 +1811,9 @@ paths:
                       $ref: '#/components/schemas/Plan'
         '401':
           $ref: '#/components/responses/Unauthorized'
+      x-mint:
+        metadata:
+          description: List the plans on sale. Paid plans may not be open for sale yet.
   /v1/billing/checkout:
     post:
       tags:
@@ -1758,6 +1857,9 @@ paths:
           $ref: '#/components/responses/Conflict'
         '503':
           $ref: '#/components/responses/BillingPaused'
+      x-mint:
+        metadata:
+          description: Start a checkout for a paid plan. Paid plans are not open yet, so this returns 503 billing_paused and charges nothing.
   /v1/billing/whitelist:
     get:
       tags:
@@ -1819,6 +1921,9 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
+      x-mint:
+        metadata:
+          description: 'Record interest in a paid plan. This stores intent only: it takes no payment and never changes the plan.'
   /v1/projects/{projectId}/videos/{videoId}/reports:
     parameters:
       - $ref: '#/components/parameters/ProjectId'
@@ -1860,6 +1965,9 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-mint:
+        metadata:
+          description: File a viewer report on a video. Each report is saved at once. Send an Idempotency-Key so a retry saves no second report.
 webhooks:
   video.ready:
     post:
@@ -1878,6 +1986,9 @@ webhooks:
       responses:
         '200':
           $ref: '#/components/responses/WebhookReceived'
+      x-mint:
+        metadata:
+          description: Sent when all qualities are ready and the video can play.
   video.failed:
     post:
       tags:
@@ -1896,6 +2007,9 @@ webhooks:
       responses:
         '200':
           $ref: '#/components/responses/WebhookReceived'
+      x-mint:
+        metadata:
+          description: Sent when a video moves to failed. data.video.failure says why, including for an upload that was cancelled.
   video.held:
     post:
       tags:
@@ -1940,6 +2054,9 @@ webhooks:
       responses:
         '200':
           $ref: '#/components/responses/WebhookReceived'
+      x-mint:
+        metadata:
+          description: Sent when a video is removed. It is deleted, so its URL answers 404 and playback stops.
 components:
   securitySchemes:
     apiKey:

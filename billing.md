@@ -1,6 +1,6 @@
 ---
 title: Plans, payment and the paid-plan whitelist
-description: List the plans and prices in SAR, join the paid-plan whitelist while paid plans are not on sale, and see how a payment changes the plan when billing is on. Prices are per month, before VAT.
+description: "List plans and prices, join the paid-plan whitelist while paid plans are not on sale, and see how a payment changes a plan."
 icon: "credit-card"
 ---
 

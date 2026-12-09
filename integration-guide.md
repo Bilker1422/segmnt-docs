@@ -1,6 +1,6 @@
 ---
 title: "From zero to a live video on your website"
-description: "One path you can follow alone: sign up, verify your domain, upload a video, copy the embed code, and put it on your website. Then connect the API, webhooks and a full library move."
+description: "Follow one path: sign up, verify your domain, upload a video, copy the embed code, and put it on your website."
 icon: "route"
 ---
 
