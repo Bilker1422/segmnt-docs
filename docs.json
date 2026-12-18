@@ -1,0 +1,132 @@
+{
+  "$schema": "https://mintlify.com/docs.json",
+  "theme": "mint",
+  "name": "segmnt docs",
+  "description": "segmnt is video infrastructure. Upload through one API and we encode, store, secure and stream it on your own domain. Use it for a course platform — or any product that needs video.",
+  "logo": {
+    "light": "/logo/segmnt-logo.svg",
+    "dark": "/logo/segmnt-logo-dark.svg",
+    "href": "https://segmnt.cloud"
+  },
+  "favicon": "/favicon.svg",
+  "colors": {
+    "primary": "#0B5D42",
+    "light": "#6FC79E",
+    "dark": "#0B5D42"
+  },
+  "appearance": {
+    "default": "light"
+  },
+  "fonts": {
+    "family": "IBM Plex Sans Arabic"
+  },
+  "icons": {
+    "library": "lucide"
+  },
+  "navbar": {
+    "links": [
+      {
+        "label": "segmnt.cloud",
+        "href": "https://segmnt.cloud",
+        "icon": "arrow-up-right-from-square"
+      }
+    ]
+  },
+  "footer": {
+    "links": [
+      {
+        "header": "segmnt",
+        "items": [
+          { "label": "Home", "href": "https://segmnt.cloud" },
+          { "label": "Pricing", "href": "https://segmnt.cloud/pricing" },
+          { "label": "Use cases", "href": "https://segmnt.cloud/use-cases" },
+          { "label": "Compare", "href": "https://segmnt.cloud/compare" }
+        ]
+      }
+    ]
+  },
+  "redirects": [
+    {
+      "source": "/errors/:code",
+      "destination": "/errors"
+    }
+  ],
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Guides",
+        "groups": [
+          {
+            "group": "Get started",
+            "pages": ["index", "what-is-segmnt", "quickstart", "authentication", "getting-started", "faq", "status"]
+          },
+          {
+            "group": "Integrate",
+            "pages": [
+              "integration-guide",
+              "direct-upload",
+              "organizations",
+              "manage-videos",
+              "embed-a-video",
+              "playback-tokens",
+              "webhooks",
+              "code-samples",
+              "wordpress",
+              "moodle",
+              "react"
+            ]
+          },
+          {
+            "group": "Concepts",
+            "pages": ["playback-protection", "glossary"]
+          },
+          {
+            "group": "Account & billing",
+            "pages": [
+              "accounts-and-projects",
+              "phone-verification",
+              "usage-and-limits",
+              "billing"
+            ]
+          },
+          {
+            "group": "Trust & safety",
+            "pages": ["moderation", "reports-and-review"]
+          },
+          {
+            "group": "How it works and why",
+            "pages": [
+              "how-it-works/index",
+              "how-it-works/video-quality",
+              "how-it-works/playback-links",
+              "how-it-works/keeping-and-deleting-videos",
+              "how-it-works/free-plan-limits",
+              "how-it-works/pilot",
+              "how-it-works/no-phone-check",
+              "how-it-works/no-drm"
+            ]
+          },
+          {
+            "group": "Legal",
+            "pages": ["legal"]
+          }
+        ]
+      },
+      {
+        "tab": "API reference",
+        "groups": [
+          {
+            "group": "Overview",
+            "pages": ["api-overview", "errors", "changelog"]
+          },
+          {
+            "group": "Endpoints",
+            "openapi": {
+              "source": "api/openapi.yaml"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
