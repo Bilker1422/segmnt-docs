@@ -238,6 +238,8 @@ Returns a new `whsec_...` **once**. The endpoint, its URL and its event list sta
 the same. The old secret stops working as soon as the call returns, so update
 your server with the new secret before you call this route.
 
+API reference: [Rotate the signing secret](/api-reference/webhooks/rotate-the-signing-secret-of-an-endpoint).
+
 ### Read the delivery log
 
 ```
@@ -249,6 +251,8 @@ Newest first. Each row has the event type, the time we created it, the status
 status your endpoint returned. `limit` sets the page size (1 to 100, default
 20). For the next page, pass the `nextCursor` value back as `cursor`.
 
+API reference: [List delivery attempts for an endpoint](/api-reference/webhooks/list-delivery-attempts-for-an-endpoint).
+
 ### Send a test event
 
 ```
@@ -257,7 +261,8 @@ POST /v1/projects/{projectId}/webhook-endpoints/{endpointId}/test
 
 Queues one signed `webhook.test` event to that endpoint. It uses the same
 signature header as every other event, and the result appears in the delivery
-log. The body we `POST` to your endpoint is:
+log. API reference: [Send a test event to an endpoint](/api-reference/webhooks/send-a-test-event-to-an-endpoint).
+The body we `POST` to your endpoint is:
 
 ```json
 {

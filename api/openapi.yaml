@@ -90,6 +90,9 @@ paths:
       x-mint:
         metadata:
           description: Check whether the API is up. Returns 200 when it is up and 503 when it is not ready.
+      description: |
+        Check whether the API is up. Returns `200` when it is up and `503` when
+        it is not ready. No sign-in or API key is needed.
   /auth/providers:
     get:
       tags:
@@ -659,7 +662,9 @@ paths:
         - Organizations
       operationId: revokeOrganizationInvitation
       summary: Revoke an invitation
-      description: The link stops working at once. Only a pending invitation can be revoked.
+      description: |
+        Revoke a pending invitation. The link stops working at once. Only a
+        pending invitation can be revoked.
       security:
         - session: []
       responses:
@@ -673,6 +678,9 @@ paths:
           $ref: '#/components/responses/InvitationNotFound'
         '409':
           $ref: '#/components/responses/InvitationNotPending'
+      x-mint:
+        metadata:
+          description: Revoke a pending invitation. Its link stops working at once.
   /v1/organization/invitations/{invitationId}/resend:
     parameters:
       - $ref: '#/components/parameters/InvitationId'
@@ -792,6 +800,9 @@ paths:
       x-mint:
         metadata:
           description: List the projects in the account, newest first.
+      description: |
+        List the projects in the account, newest first. Use `limit` and `cursor`
+        to page through the list.
     post:
       tags:
         - Projects
@@ -821,6 +832,9 @@ paths:
       x-mint:
         metadata:
           description: Create a project. How many projects an account can have depends on its plan.
+      description: |
+        Create a project in the account. Send the project `name`. How many
+        projects an account can have depends on its plan.
   /v1/projects/{projectId}:
     parameters:
       - $ref: '#/components/parameters/ProjectId'
@@ -843,6 +857,9 @@ paths:
       x-mint:
         metadata:
           description: Get one project by its ID.
+      description: |
+        Get one project by its ID, including its `name` and white-label
+        `branding`.
     patch:
       tags:
         - Projects
@@ -874,12 +891,18 @@ paths:
       x-mint:
         metadata:
           description: Rename a project and update its white-label branding. At least one field is required.
+      description: |
+        Rename a project or update its white-label branding. Send at least one
+        field: `name` or `branding`.
     delete:
       tags:
         - Projects
       operationId: deleteProject
       summary: Delete a project
-      description: Only an empty project can be deleted. Delete its videos first.
+      description: |
+        Delete an empty project. Delete its videos first: a project that still
+        has videos answers `409 project_not_empty`. The project's API keys,
+        domains and webhook endpoints stop working.
       security:
         - session: []
       responses:
@@ -891,6 +914,9 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
+      x-mint:
+        metadata:
+          description: Delete an empty project. Its API keys, domains and webhook endpoints stop working.
   /v1/projects/{projectId}/api-keys:
     parameters:
       - $ref: '#/components/parameters/ProjectId'
@@ -922,6 +948,10 @@ paths:
       x-mint:
         metadata:
           description: List the API keys of a project. The secret is never returned here.
+      description: |
+        List the API keys of a project. Each key shows its `id`, `name`,
+        `prefix`, `scope` and when it was last used. The secret is never
+        returned here.
     post:
       tags:
         - API keys
@@ -969,6 +999,10 @@ paths:
       x-mint:
         metadata:
           description: Create a server-side API key for a project. The secret is shown only once. We store only a hash of it.
+      description: |
+        Create a server-side API key for a project. Send a `name`. `scope` is
+        `full` by default; `playback` limits the key to minting playback tokens.
+        The `secret` is shown only in this response; we store only a hash.
   /v1/projects/{projectId}/api-keys/{keyId}:
     parameters:
       - $ref: '#/components/parameters/ProjectId'
@@ -995,6 +1029,8 @@ paths:
       x-mint:
         metadata:
           description: Revoke an API key. Requests that use the key get 401 right away.
+      description: |
+        Revoke an API key. Requests that use the key get `401` right away.
   /v1/projects/{projectId}/domains:
     parameters:
       - $ref: '#/components/parameters/ProjectId'
@@ -1003,7 +1039,10 @@ paths:
         - Domains
       operationId: listDomains
       summary: List domains
-      description: Newest first, at most 100 domains.
+      description: |
+        List the domains of a project, newest first, at most 100 domains. Each
+        domain shows its `hostname`, its `status` (`pending` or `verified`) and
+        its DNS `verification` record.
       responses:
         '200':
           description: Domains of the project.
@@ -1022,6 +1061,9 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-mint:
+        metadata:
+          description: List the domains of a project, newest first, at most 100 domains.
     post:
       tags:
         - Domains
@@ -1087,6 +1129,9 @@ paths:
       x-mint:
         metadata:
           description: Remove a domain from a project. New tokens for it are refused. Tokens already issued work until they expire.
+      description: |
+        Remove a domain from a project. New playback tokens for the domain are
+        refused. Tokens already issued work until they expire.
   /v1/projects/{projectId}/domains/{domainId}/verify:
     parameters:
       - $ref: '#/components/parameters/ProjectId'
@@ -1395,6 +1440,9 @@ paths:
       x-mint:
         metadata:
           description: List the videos in a project, newest first.
+      description: |
+        List the videos in a project, newest first. Filter with `status`, and
+        use `limit` and `cursor` to page through the list.
   /v1/projects/{projectId}/videos/{videoId}:
     parameters:
       - $ref: '#/components/parameters/ProjectId'
@@ -1418,13 +1466,19 @@ paths:
       x-mint:
         metadata:
           description: Get one video and its processing status.
+      description: |
+        Get one video and its processing status. Poll this route after you
+        finish an upload until `status` is `ready`; the answer lists the
+        qualities that can play and any failure.
     patch:
       tags:
         - Videos
       operationId: updateVideo
       summary: Update a video
       description: |
-        Rename the video. Provide `title`.
+        Rename a video by sending a new `title` (1 to 200 characters). Leading
+        and trailing spaces are trimmed. A rename does not touch the file,
+        encoding or playback.
       requestBody:
         required: true
         content:
@@ -1448,6 +1502,9 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '404':
           $ref: '#/components/responses/NotFound'
+      x-mint:
+        metadata:
+          description: Rename a video by sending a new title (1 to 200 characters). Playback is not changed.
     delete:
       tags:
         - Videos
@@ -1625,6 +1682,9 @@ paths:
       x-mint:
         metadata:
           description: List the webhook endpoints of a project. The signing secret is never returned here.
+      description: |
+        List the webhook endpoints of a project. Each endpoint shows its `url`
+        and `events`; the signing secret is never returned here.
     post:
       tags:
         - Webhooks
@@ -1698,6 +1758,178 @@ paths:
       x-mint:
         metadata:
           description: Remove a webhook endpoint from a project.
+      description: |
+        Remove a webhook endpoint from a project. We stop sending events to its
+        URL.
+  /v1/projects/{projectId}/webhook-endpoints/{endpointId}/rotate-secret:
+    parameters:
+      - $ref: '#/components/parameters/ProjectId'
+      - name: endpointId
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^whe_[A-Za-z0-9]+$
+    post:
+      tags:
+        - Webhooks
+      operationId: rotateWebhookEndpointSecret
+      summary: Rotate the signing secret of an endpoint
+      description: |
+        Makes a new signing secret for the endpoint and returns it once. The
+        endpoint, its URL and its event list do not change. The previous secret
+        stops working as soon as this call returns, so update your server first.
+      responses:
+        '200':
+          description: New secret. `signingSecret` is shown only in this response.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebhookEndpointWithSecret'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+      x-mint:
+        metadata:
+          description: Create a new signing secret for a webhook endpoint. It is returned once; the old secret stops working at once.
+  /v1/projects/{projectId}/webhook-endpoints/{endpointId}/deliveries:
+    parameters:
+      - $ref: '#/components/parameters/ProjectId'
+      - name: endpointId
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^whe_[A-Za-z0-9]+$
+    get:
+      tags:
+        - Webhooks
+      operationId: listWebhookDeliveries
+      summary: List delivery attempts for an endpoint
+      description: |
+        Newest first. A row has the event type, the time we created it, the
+        status (`pending`, `delivered` or `failed`), the number of attempts and
+        the last HTTP status the endpoint returned.
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          description: Page size.
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+        - name: cursor
+          in: query
+          required: false
+          description: Pass the `nextCursor` from the previous page.
+          schema:
+            type: string
+      responses:
+        '200':
+          description: One page of deliveries.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                  - nextCursor
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/WebhookDelivery'
+                  nextCursor:
+                    type:
+                      - string
+                      - 'null'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+      x-mint:
+        metadata:
+          description: List the delivery attempts for a webhook endpoint, newest first, with status and last HTTP status.
+  /v1/projects/{projectId}/webhook-endpoints/{endpointId}/test:
+    parameters:
+      - $ref: '#/components/parameters/ProjectId'
+      - name: endpointId
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^whe_[A-Za-z0-9]+$
+    post:
+      tags:
+        - Webhooks
+      operationId: sendWebhookTestEvent
+      summary: Send a test event to an endpoint
+      description: |
+        Queues one `webhook.test` event for this endpoint. We sign and retry it
+        exactly like a real event, whatever events the endpoint is subscribed
+        to. The result appears in the delivery log.
+
+        The body we POST to your endpoint is:
+
+        ```json
+        {
+          "id": "evt_1qA7zP",
+          "type": "webhook.test",
+          "createdAt": "2026-10-17T12:00:00.000Z",
+          "projectId": "prj_9xK2mP4q",
+          "data": { "test": true }
+        }
+        ```
+
+        It carries the same `Segmnt-Signature` header as every other event.
+      responses:
+        '202':
+          description: Test event queued for delivery.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - id
+                  - type
+                  - endpointId
+                  - url
+                  - createdAt
+                properties:
+                  id:
+                    type: string
+                    description: The event id. Same for every retry of this test.
+                    examples:
+                      - evt_1qA7zP
+                  type:
+                    type: string
+                    enum:
+                      - webhook.test
+                  endpointId:
+                    type: string
+                    examples:
+                      - whe_5mJ8kV
+                  url:
+                    type: string
+                    format: uri
+                  createdAt:
+                    $ref: '#/components/schemas/Timestamp'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+      x-mint:
+        metadata:
+          description: Send one signed webhook.test event to a webhook endpoint. The result appears in the delivery log.
   /v1/projects/{projectId}/usage:
     parameters:
       - $ref: '#/components/parameters/ProjectId'
@@ -1755,6 +1987,8 @@ paths:
       x-mint:
         metadata:
           description: Get the account's current plan, its limits and its usage.
+      description: |
+        Get the account's current plan, its limits and its usage.
   /v1/usage/summary:
     get:
       tags:
@@ -1814,6 +2048,9 @@ paths:
       x-mint:
         metadata:
           description: List the plans on sale. Paid plans may not be open for sale yet.
+      description: |
+        List the plans on sale, with their prices and limits. Paid plans may not
+        be open for sale yet.
   /v1/billing/checkout:
     post:
       tags:
@@ -1989,6 +2226,9 @@ webhooks:
       x-mint:
         metadata:
           description: Sent when all qualities are ready and the video can play.
+      description: |
+        Sent when all qualities are ready and the video can play. `data.video`
+        holds the same object as `GET /v1/projects/{projectId}/videos/{videoId}`.
   video.failed:
     post:
       tags:
@@ -2017,8 +2257,9 @@ webhooks:
       operationId: onVideoHeld
       summary: Our team held the video and it does not play
       description: |
-        When the hold ends, `video.ready` is sent again. `data.reason` says why we
-        held it, when we have one.
+        Our team held the video, so it does not play. When the hold ends,
+        `video.ready` is sent again. `data.reason` says why we held it, when we
+        have one.
       parameters:
         - $ref: '#/components/parameters/WebhookSignature'
       requestBody:
@@ -2030,6 +2271,9 @@ webhooks:
       responses:
         '200':
           $ref: '#/components/responses/WebhookReceived'
+      x-mint:
+        metadata:
+          description: Sent when our team holds a video so it does not play. When the hold ends, we send video.ready again.
   video.removed:
     post:
       tags:
@@ -3114,6 +3358,55 @@ components:
                 On `video.removed` it is `deleted_by_customer` (the customer
                 deleted the video) or `plan_ended` (the video was removed 30
                 days after a paid plan stopped). A legal matter never sends it.
+    WebhookDelivery:
+      type: object
+      required:
+        - id
+        - eventId
+        - eventType
+        - status
+        - attempts
+        - lastHttpStatus
+        - nextAttemptAt
+        - createdAt
+      properties:
+        id:
+          type: string
+          examples:
+            - whd_7Qp2Xr
+        eventId:
+          type: string
+          description: The id of the event this attempt belongs to.
+          examples:
+            - evt_1qA7zP
+        eventType:
+          type: string
+          description: The event type, for example `video.ready` or `webhook.test`.
+        status:
+          type: string
+          enum:
+            - pending
+            - delivered
+            - failed
+          description: |
+            `pending` while we still retry, `delivered` on a 2xx reply, and
+            `failed` when we stop.
+        attempts:
+          type: integer
+          description: How many times we have called the endpoint for this event.
+        lastHttpStatus:
+          type:
+            - integer
+            - 'null'
+          description: The last HTTP status the endpoint returned, or null on a connection error.
+        nextAttemptAt:
+          type:
+            - string
+            - 'null'
+          format: date-time
+          description: When the next retry is due, or null when there is none.
+        createdAt:
+          $ref: '#/components/schemas/Timestamp'
     ProjectUsage:
       type: object
       required:
