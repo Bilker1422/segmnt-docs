@@ -178,11 +178,11 @@ Checked on 24 Oct 2026:
   `/e/{videoId}?token=…`, the `allow` list, `referrerpolicy="origin"` and the
   responsive wrapper.
 - `GET https://cdn.segmnt.cloud/segmnt-player.js` → `200`; `GET /e/{videoId}`
-  with no token → `403` `token_missing` (checked on the TEST deploy).
+  with no token → `403` `token_missing`.
 - The filter's HTTP call is the same playback-tokens request as the cURL
   example, which the API tests cover.
-- **Unverified:** the filter class itself has not run on a Moodle install —
-  the TEST environment has no Moodle site yet. The Moodle-specific parts
+- **Unverified:** the filter class itself has not run on a Moodle install yet —
+  there is no Moodle site to test it on. The Moodle-specific parts
   (plugin settings, the `moodle_text_filter` shape, filter output caching)
   follow the Moodle filter plugin documentation. Verify section 1 and 2 on
   your Moodle site before a live course, and treat section 3 as a starting
