@@ -150,6 +150,10 @@ Notes:
   `limits` plus `remaining`: what is left of your stored time and of this
   month's watched minutes.
 
+<Frame caption="The Usage and billing page: each meter for this billing period, with Included, Remaining and a bar.">
+  <img src="/images/screenshots/dashboard-usage.png" alt="The Usage and billing page in the segmnt dashboard: four cards for Uploaded 1 h, Encoded 1.5 h, Stored 1.5 h and Watched 842 min, each with an Included and Remaining line, and a breakdown by project and by video below." />
+</Frame>
+
 ## 3. Limits
 
 | Limit | Free | Pilot (30 days) | Paid |
@@ -285,3 +289,11 @@ The full path (a project key and a session, the weighted stored total, watched
 minutes, the plan limits and the `403 plan_limit_reached` cases on upload,
 playback link, project and domain) is proved end to end by our tests.
 The route behaviour and the limit checks are also covered by our API unit tests.
+
+## Where to go next
+
+- [Free plan limits](/how-it-works/free-plan-limits) — why the Free plan has its limits.
+- [Pilot](/how-it-works/pilot) — what a pilot account is and how one starts.
+- [Plans, payment and the paid-plan whitelist](/billing) — the paid plans.
+- [Create playback tokens on your server](/playback-tokens) — a token carries the plan's highest quality.
+- [Errors](/errors) — every code, including `403 plan_limit_reached`.

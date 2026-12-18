@@ -67,14 +67,15 @@ Put `embedUrl` in an iframe, or `playlistUrl` in your own player. See
 
 ## Bind a token to the viewer's network (optional)
 
-> **Status: Coming soon.** See [Feature status](/status).
+> **Status: Available.** Off by default. See [Feature status](/status).
 
-A project will be able to turn on **network binding** (`ipBinding`, off by
-default). Then each new token is bound to the **viewer's** network, so a link
-that is shared to another network stops working. See
+A project can turn on **network binding** (`ipBinding`, off by default) with
+`PATCH /v1/projects/{projectId}`. Then each new token is bound to the
+**viewer's** network, so a link that is shared to another network stops
+working. See
 [Viewer network binding](/playback-protection#part-3-viewer-network-binding-optional).
 
-You will pass the viewer's IP address as `viewerIp`. Our API sees **your
+You pass the viewer's IP address as `viewerIp`. Our API sees **your
 server's** IP, not the viewer's, so your server is the one that knows the
 viewer's address: read it from the request socket or a trusted proxy header, and
 put it here.
@@ -91,8 +92,8 @@ createPlaybackToken(videoId, domain, undefined, viewerIp);
 segmntPlaybackToken($videoId, $domain, viewerIp: $viewerIp);
 ```
 
-On a bound project a token will never be minted without it: a missing or invalid
-`viewerIp` will be `400 invalid_request`. When `ipBinding` is off, `viewerIp` is
+On a bound project a token is never minted without it: a missing or invalid
+`viewerIp` gets `400 invalid_request`. When `ipBinding` is off, `viewerIp` is
 ignored, so sending it is always safe. The setting applies to tokens you create
 after you change it; a token created earlier keeps working (or stays bound) until
 it expires. The CDN keeps only the viewer's **network prefix** (IPv4 `/24`,

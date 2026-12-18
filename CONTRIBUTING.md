@@ -100,6 +100,63 @@ One short paragraph: what this page does and who it is for.
 - Link with site-relative paths and no trailing slash: `/quickstart`,
   `/errors`. Do not hard-code `https://docs.segmnt.cloud` in an internal link.
 
+## Visuals: screenshots and diagrams
+
+Show the reader the screen. A step that names a click is clearer with the
+picture beside it, and a concept is clearer with one diagram.
+
+Where the files live:
+
+- `images/screenshots/` holds dashboard screens, named
+  `dashboard-<screen>.png` (for example `dashboard-project-domains.png`).
+- `images/diagrams/` holds SVG diagrams, named `<topic>.svg` (for example
+  `playback-checks.svg`).
+
+Screenshot rules:
+
+- Use the **current product UI** on the current release. Re-take a screenshot
+  when the dashboard changes.
+- Use **demo data only**: the example project (`Course site`), example domains
+  (`courses.example.com`, `academy.example.com`), `demo@example.com` and example
+  key prefixes (`sk_` plus demo text, shown cut off). Never a real customer
+  name, e-mail, domain, video, token, key or other customer data.
+- Take it in English (the **English** item in the dashboard language menu), at
+  1440 px wide, in the default light theme.
+- Crop the empty space below the content. Keep the top bar in the shot so the
+  reader knows where they are.
+- Do not edit the UI, and do not join parts of two screens together.
+- Take it against the local dashboard build with demo data, never a live
+  account.
+
+Diagram rules:
+
+- One idea per diagram. Left to right, numbered in the same order as the text.
+- Use the brand colours: primary `#0B5D42`, light `#6FC79E`, ink `#0F172A`,
+  border `#D6D3CD`, background `#FBFCFA`.
+- Every diagram is an SVG with a `<title>` and a `<desc>` for accessibility.
+- Every fact in a diagram — a code, a status word, a limit — comes from the same
+  source as the page. Do not invent a code, a number or a promise in a picture.
+
+Pictures on a page:
+
+- Wrap the image in `<Frame>` with a one-line caption that says what the reader
+  should see. Put a useful `alt` text on the image for a screen reader.
+- Put the picture after the step that needs it, not before it.
+- A picture never replaces the text. A reader who cannot see it must still
+  finish the task from the steps.
+- AI agents read the Markdown pages, `llms.txt` and `llms-full.txt` as text, not
+  the picture. The caption and `alt` text must say what the screen shows, and
+  never put a step, a value or a status only in an image.
+
+```mdx
+<Frame caption="The Projects page. New project is the top-right button.">
+  <img
+    src="/images/screenshots/dashboard-projects-empty.png"
+    alt="The Projects page in the segmnt dashboard with an empty state and a New project button."
+  />
+</Frame>
+```
+
 ## Navigation
 
 `docs.json` holds the navigation, in five groups, in this order:

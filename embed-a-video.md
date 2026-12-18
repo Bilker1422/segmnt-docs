@@ -52,6 +52,10 @@ real token never leaks into what you copy.
 The video page (**Add to your website**) shows the same flow as two numbered
 steps: **1** get a token for this video, **2** put the token in the embed code.
 
+<Frame caption="The Add to your website card on the video page: 1 get a token for this video, 2 put the token in the embed code.">
+  <img src="/images/screenshots/dashboard-video-embed.png" alt="The Add to your website panel on a segmnt video page. Step 1 shows a cURL call to the playback-tokens endpoint for courses.example.com; step 2 shows the iframe embed code with the YOUR_PLAYBACK_TOKEN placeholder." />
+</Frame>
+
 Your page needs **nothing in your `<head>`** for this embed to work. If you want
 the first frame to appear sooner, you can add two optional lines that open the
 connection to the player CDN early. See
@@ -106,6 +110,10 @@ the page loads, so the first frame can start sooner:
 
 Copy the block above, or click **Copy code** in the dashboard's guided setup.
 
+<Frame caption="The Videos tab. A ready video shows its qualities and a Copy embed button.">
+  <img src="/images/screenshots/dashboard-videos.png" alt="The Videos tab of a segmnt project: one Processing video and two Ready videos, each ready row with qualities 360p, 720p, 1080p and a Copy embed button." />
+</Frame>
+
 ## Step 2: Replace the token
 
 The `token=` value must be a **real playback token** for this video. A token:
@@ -143,8 +151,8 @@ The player shows a short message. The answer also carries a code:
 | `domain_mismatch` | The page's domain is not the token's domain. |
 | `video_unavailable` | The video was removed or is held. |
 
-`ip_mismatch` applies when the project turns on viewer network binding, which is
-**Coming soon**. See [Feature status](/status).
+`ip_mismatch` applies when the project turns on viewer network binding
+(`ipBinding`, off by default). See [Feature status](/status).
 
 ## Keep the API key secret
 

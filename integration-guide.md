@@ -16,6 +16,10 @@ that a copied link plays nowhere else.
 > **Coming soon**. See [Feature status](/status) for what each word means. Do not
 > build on a **Coming soon** feature; plan around it.
 
+<Frame caption="The whole path this guide follows: upload, encode, ready, token, embed.">
+  <img src="/images/diagrams/upload-to-playback.svg" alt="Five steps: upload the file to a pre-signed URL, encode once to HLS 360p 720p 1080p, wait for ready, create a signed playback token, and embed the player on the verified domain." />
+</Frame>
+
 ---
 
 ## Part 1 — Your first video, no code
@@ -96,6 +100,10 @@ page shows the status:
 
 You do not have to watch the page. A webhook can tell your system the moment a
 video is ready — see [Connect webhooks](#connect-webhooks).
+
+<Frame caption="The project Overview tab: video count, watched minutes, stored time, verified domains, and recent videos with their status.">
+  <img src="/images/screenshots/dashboard-project-overview.png" alt="The Overview tab of a segmnt project: cards for Videos 3, Watched this month 842 min, Stored 90 min and Domains 1, a Recent videos row with Processing and Ready badges, and a Guides panel." />
+</Frame>
 
 > **Note.** A review hold for the first videos of a free account is **Coming
 > soon** and is off today, so a new free video is not held. When it turns on, a

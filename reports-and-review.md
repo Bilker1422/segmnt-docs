@@ -164,3 +164,9 @@ route was released:
   another project.
 
 We re-run these checks after every change to the route.
+
+## Where to go next
+
+- [Moderation and held videos](/moderation) — how a review hold works.
+- [Webhooks](/webhooks) — the `video.held` and `video.removed` events.
+- [Errors](/errors) — every error code and what to do about it.

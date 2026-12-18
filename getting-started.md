@@ -9,6 +9,14 @@ key and a verified domain. When it is done, go to the
 [Quickstart](/quickstart) to upload a video, create a playback token, embed it
 and see the `403` off your domain.
 
+Allow about 10 minutes. On your first sign-in, the dashboard opens a guided
+setup for the steps below. Use **Start setup** to follow it, or **Skip for now**
+to work from the Projects page.
+
+<Frame caption="The guided setup on a new account: a checklist on the left, the current step on the right.">
+  <img src="/images/screenshots/dashboard-guided-setup.png" alt="The segmnt guided setup page. The Get set up checklist shows Create your account done, then Create your first project, Upload your first video and Put the video on your site. The plan summary is on the right with Start setup and Skip for now." />
+</Frame>
+
 Sign-in is **SSO only** (Google or GitHub). **We never store a password.**
 
 > العربية: سجّل الدخول عبر SSO، وأنشئ مشروعاً، وأنشئ مفتاح API، ووثّق نطاقاً،
@@ -32,12 +40,20 @@ Sign-in is **SSO only** (Google or GitHub). **We never store a password.**
 No password, no card. The full detail, including the session cookie, is in
 [Accounts, projects, API keys and domains](/accounts-and-projects).
 
+<Frame caption="The sign-in page. Continue with Google or Continue with GitHub; the first sign-in creates your free account.">
+  <img src="/images/screenshots/dashboard-signin.png" alt="The segmnt sign-in page with Continue with Google and Continue with GitHub buttons." />
+</Frame>
+
 ## Step 2: Create your first project
 
 A project is one client, one site or one course. An agency can keep each client
 separate. A free account has **1** project.
 
 In the dashboard: **Projects** → **New project**, then give it a name.
+
+<Frame caption="The Projects page on a new account. Click New project at the top right, or Start guided setup.">
+  <img src="/images/screenshots/dashboard-projects-empty.png" alt="The Projects page on a new segmnt account with No projects yet, a New project button and a Start guided setup button." />
+</Frame>
 
 Or with the API (session cookie):
 
@@ -68,6 +84,10 @@ You can make a **playback-only** key for a web server that only needs to create
 playback tokens. It cannot upload, delete, read account data or spend money. See
 [Create playback tokens on your server](/playback-tokens).
 
+<Frame caption="The API keys tab. Enter a key name, click New API key, and copy the secret that starts with sk_ — it is shown once.">
+  <img src="/images/screenshots/dashboard-project-keys.png" alt="The API keys tab of a segmnt project with a Key name field, a New API key button, and a table of two keys with their prefixes and last used dates." />
+</Frame>
+
 ## Step 4: Verify a domain
 
 Playback is locked to a domain, so add the host that will show the videos.
@@ -92,6 +112,10 @@ Playback is locked to a domain, so add the host that will show the videos.
 
 4. segmnt checks the record automatically for 3 days and marks the domain Verified when it finds it. To check at once, click **Check now**.
 
+<Frame caption="The Domains tab. A verified host is green; a pending host shows the TXT record to copy and a Check now button.">
+  <img src="/images/screenshots/dashboard-project-domains.png" alt="The Domains tab of a segmnt project. courses.example.com is Verified, and academy.example.com is Pending with a DNS record showing Type TXT, the _segmnt-verify name and the segmnt-verify value." />
+</Frame>
+
 Only a **verified** domain stops someone else from adding the same hostname. A
 claim you do not verify is removed after **14 days**, and the hostname becomes
 available again.
@@ -114,6 +138,10 @@ little later. Poll the video until `status` is `ready`:
 curl "$BASE/v1/projects/$PROJECT_ID/videos/$VIDEO_ID" \
   -H "Authorization: Bearer $SEGMNT_KEY"
 ```
+
+<Frame caption="The Upload page. Drag a video file onto the drop zone, or click Choose a video file. The panel on the right says what happens next.">
+  <img src="/images/screenshots/dashboard-project-upload.png" alt="The Upload page in the segmnt dashboard: a drag and drop area with a Choose a video file button, and a What happens next panel on the right." />
+</Frame>
 
 The [Quickstart](/quickstart) then creates a playback token, embeds the video,
 and shows the `403` off your domain.

@@ -134,6 +134,10 @@ In the dashboard you can create, rename and delete a project. **Delete works
 only for an empty project.** Delete the videos first, or you get
 `409 project_not_empty`. Deleting a project also stops its API keys and domains.
 
+<Frame caption="The Projects page with one project. Open the project to reach its videos, domains, API keys and settings.">
+  <img src="/images/screenshots/dashboard-projects.png" alt="The Projects page in the segmnt dashboard with one project card, Course site, a Finish setting up checklist, and a Free plan usage summary." />
+</Frame>
+
 REST endpoints (all use the session cookie):
 
 | Method | Path | Body / notes |
@@ -352,3 +356,12 @@ partial upload behind.
 
 The route behaviour for projects, API keys and SSO is also covered by our API
 unit tests.
+
+## Where to go next
+
+- [Set up your first project](/getting-started) — the same steps as a short guide with screens.
+- [Quickstart](/quickstart) — upload, token, embed, `403`.
+- [Direct upload](/direct-upload) — send the file with the API key you made.
+- [Playback protection](/playback-protection) — how verified domains lock playback.
+- [Plans and payment](/billing) — what each plan allows.
+- [Organizations, members and invites](/organizations) — roles and team members.

@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 350" width="1200" height="350" role="img" aria-labelledby="title desc">
+  <title id="title">How a webhook reaches your server</title>
+  <desc id="desc">A video event becomes a signed HTTPS POST to your endpoint. You check the Segmnt-Signature header, answer 2xx, and the delivery log records each attempt.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#0B5D42"/>
+    </marker>
+    <style>
+      .h-title { font: 600 19px system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; fill: #0F172A; }
+      .step-title { font: 600 15.5px system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; fill: #0F172A; }
+      .body { font: 13.5px system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; fill: #475569; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; fill: #334155; }
+      .caption { font: 13px system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; fill: #64748B; }
+      .num { font: 700 14px system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; fill: #FFFFFF; }
+    </style>
+  </defs>
+  <rect width="1200" height="350" fill="#FBFCFA"/>
+  <text x="20" y="36" class="h-title">How a webhook reaches your server</text>
+  <text x="20" y="58" class="caption">Left to right: the event, the signed request, your endpoint, and the delivery log.</text>
+
+  <!-- 1 -->
+  <rect x="20" y="88" width="264" height="212" rx="14" fill="#FFFFFF" stroke="#D6D3CD" stroke-width="1.5"/>
+  <circle cx="50" cy="118" r="15" fill="#0B5D42"/><text x="50" y="123" text-anchor="middle" class="num">1</text>
+  <text x="74" y="123" class="step-title">Event</text>
+  <text x="38" y="154" class="body">Something happens</text>
+  <text x="38" y="174" class="body">to a video:</text>
+  <text x="38" y="198" class="mono">video.ready</text>
+  <text x="38" y="218" class="mono">video.failed</text>
+  <text x="38" y="238" class="mono">video.held</text>
+  <text x="38" y="258" class="mono">video.removed</text>
+
+  <line x1="288" y1="194" x2="304" y2="194" stroke="#0B5D42" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+  <!-- 2 -->
+  <rect x="312" y="88" width="264" height="212" rx="14" fill="#FFFFFF" stroke="#D6D3CD" stroke-width="1.5"/>
+  <circle cx="342" cy="118" r="15" fill="#0B5D42"/><text x="342" y="123" text-anchor="middle" class="num">2</text>
+  <text x="366" y="123" class="step-title">Signed request</text>
+  <text x="330" y="154" class="body">An HTTPS POST with</text>
+  <text x="330" y="176" class="mono">Segmnt-Signature:</text>
+  <text x="330" y="196" class="mono">t=…,v1=…</text>
+  <text x="330" y="226" class="body">v1 is HMAC-SHA256 of</text>
+  <text x="330" y="248" class="mono">&lt;t&gt;.&lt;raw body&gt;</text>
+  <text x="330" y="268" class="body">with your secret.</text>
+
+  <line x1="580" y1="194" x2="596" y2="194" stroke="#0B5D42" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+  <!-- 3 -->
+  <rect x="604" y="88" width="264" height="212" rx="14" fill="#FFFFFF" stroke="#D6D3CD" stroke-width="1.5"/>
+  <circle cx="634" cy="118" r="15" fill="#0B5D42"/><text x="634" y="123" text-anchor="middle" class="num">3</text>
+  <text x="658" y="123" class="step-title">Your endpoint</text>
+  <text x="622" y="154" class="body">Check the signature</text>
+  <text x="622" y="174" class="body">first. Then answer 2xx.</text>
+  <text x="622" y="204" class="body">The event id is the</text>
+  <text x="622" y="224" class="body">same on every retry,</text>
+  <text x="622" y="244" class="body">so you can skip a</text>
+  <text x="622" y="264" class="body">duplicate.</text>
+
+  <line x1="872" y1="194" x2="888" y2="194" stroke="#0B5D42" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+  <!-- 4 -->
+  <rect x="896" y="88" width="264" height="212" rx="14" fill="#FFFFFF" stroke="#D6D3CD" stroke-width="1.5"/>
+  <circle cx="926" cy="118" r="15" fill="#0B5D42"/><text x="926" y="123" text-anchor="middle" class="num">4</text>
+  <text x="950" y="123" class="step-title">Delivery log</text>
+  <text x="914" y="154" class="body">Each attempt shows:</text>
+  <text x="914" y="178" class="mono">pending · delivered · failed</text>
+  <text x="914" y="204" class="body">and the last HTTP status</text>
+  <text x="914" y="224" class="body">your endpoint returned.</text>
+  <text x="914" y="254" class="body">Read it in the dashboard:</text>
+  <text x="914" y="274" class="body">Project settings → Webhooks.</text>
+</svg>

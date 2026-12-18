@@ -23,6 +23,10 @@ You need:
 Each section answers one question, then gives the steps. Replace every value
 that starts with `YOUR_`, or ends with `...`, with your own value.
 
+<Frame caption="The whole path: upload, encode, ready, token, embed.">
+  <img src="/images/diagrams/upload-to-playback.svg" alt="Five steps: upload the file to a pre-signed URL, encode once to HLS 360p 720p 1080p, wait for ready, create a signed playback token, and embed the player on the verified domain." />
+</Frame>
+
 ## Step 1: What do I need before I start?
 
 You need a segmnt account, one project, its API key, one short test video, and
@@ -38,6 +42,10 @@ next sections create each item as you need it.
 3. Open the project. Click **API keys**, then **Create key**. The dashboard
    creates a `full` key. It can call every route of this project.
 4. Copy the key. It starts with `sk_`. We show it only once.
+
+<Frame caption="The API keys tab. Enter a key name, click New API key, and copy the secret that starts with sk_ — it is shown once.">
+  <img src="/images/screenshots/dashboard-project-keys.png" alt="The API keys tab of a segmnt project with a Key name field, a New API key button, and a table of two keys with their prefixes and last used dates." />
+</Frame>
 
 Set the values in your terminal:
 
@@ -93,6 +101,10 @@ DNS changes can take time to spread. If the domain is not verified yet, wait and
 click **Check now** again.
 
 Expected result: the domain shows the status **Verified** in the dashboard.
+
+<Frame caption="The Domains tab. A verified host is green; a pending host shows the TXT record to copy and a Check now button.">
+  <img src="/images/screenshots/dashboard-project-domains.png" alt="The Domains tab of a segmnt project. courses.example.com is Verified, and academy.example.com is Pending with a DNS record showing Type TXT, the _segmnt-verify name and the segmnt-verify value." />
+</Frame>
 
 ## Step 2: How do I upload a video?
 
@@ -155,6 +167,10 @@ each `partNumber` and `etag`, then send them all in `parts`. See
 You can also upload in the dashboard. Open the project, click **Upload**, and
 choose the file. Then open the video, copy its ID, and set `VIDEO_ID` to that ID.
 
+<Frame caption="The Upload page. Drag a video file onto the drop zone, or click Choose a video file. The panel on the right says what happens next.">
+  <img src="/images/screenshots/dashboard-project-upload.png" alt="The Upload page in the segmnt dashboard: a drag and drop area with a Choose a video file button, and a What happens next panel on the right." />
+</Frame>
+
 ## Step 3: How do I know encoding is finished?
 
 Subscribe to the `video.ready` webhook, and read the delivery log in the
@@ -166,6 +182,10 @@ video page in the dashboard shows the same status without a webhook.
 
 Open the video in the dashboard. The status changes from **Processing** to
 **Ready**. This is the fastest check for one test video.
+
+<Frame caption="The video page while the encode runs. The steps are Uploaded, Preparing qualities, Thumbnail, and Ready to play. You can leave the page.">
+  <img src="/images/screenshots/dashboard-video-processing.png" alt="A segmnt video page for a Processing video: the stage shows Preparing your video with an Uploaded, Preparing qualities, Thumbnail and Ready to play progress line." />
+</Frame>
 
 You can also poll the API. This loop stops when the video leaves `processing`:
 
@@ -272,6 +292,10 @@ the body. The value must be between 60 and 86400 seconds. Create a new token
 each time you show the video, and do not cache one token for every viewer. For
 cURL, Node.js and PHP examples, see
 [Create playback tokens on your server](/playback-tokens).
+
+<Frame caption="The Add to your website card on the video page: 1 get a token for this video, 2 put the token in the embed code.">
+  <img src="/images/screenshots/dashboard-video-embed.png" alt="The Add to your website panel on a segmnt video page. Step 1 shows a cURL call to the playback-tokens endpoint for courses.example.com; step 2 shows the iframe embed code with the YOUR_PLAYBACK_TOKEN placeholder." />
+</Frame>
 
 ## Step 5: How do I embed the player?
 

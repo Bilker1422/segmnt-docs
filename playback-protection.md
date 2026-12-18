@@ -146,6 +146,10 @@ behind your own sign-in.
 
 ## What the CDN checks on every request
 
+<Frame caption="The playback checks, in order, and the 403 code each one returns.">
+  <img src="/images/diagrams/playback-checks.svg" alt="A playback request passes six checks in order: token present, signature valid for this video, not expired, network binding if on, origin matches the token domain, and the video is available. The first failed check returns 403 with an X-Segmnt-Error code." />
+</Frame>
+
 Each playback request goes through the same gate, in this order:
 
 1. **Token present?** Missing → `403 token_missing`.

@@ -13,6 +13,10 @@ Use a webhook instead of polling the video route again and again.
 This page shows the events we send, the payload, how to check the
 `Segmnt-Signature` header, and what your receiver must do.
 
+<Frame caption="How a webhook reaches your server: the event, the signed request, your endpoint, and the delivery log.">
+  <img src="/images/diagrams/webhook-delivery.svg" alt="Four steps: a video event, a signed HTTPS POST with the Segmnt-Signature header, your endpoint checking the signature and answering 2xx, and the delivery log showing each attempt." />
+</Frame>
+
 ## Events we send
 
 | Event | When we send it |
@@ -42,6 +46,10 @@ A video can be **held** for review. A held video does not play, and we send
 
 > **Status: Available.** Create and manage endpoints with the API or in the
 > dashboard (**Project settings → Webhooks**). See [Feature status](/status).
+
+<Frame caption="Project settings → Webhooks. Enter the endpoint URL and pick its events, then click Add endpoint. Each endpoint row has Send test event, Delivery log and Delete.">
+  <img src="/images/screenshots/dashboard-webhooks.png" alt="The Webhooks card in a segmnt project's Settings tab: an Endpoint URL field, event checkboxes for video.ready, video.failed, video.held and video.removed, an Add endpoint button, and one endpoint row with Send test event, Delivery log and Delete buttons." />
+</Frame>
 
 | Method | Path | What it does |
 | --- | --- | --- |

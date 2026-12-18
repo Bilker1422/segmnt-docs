@@ -11,6 +11,10 @@ dashboard session. The video keeps its `vid_...` id when you rename it.
 
 You can also do both from your dashboard's video list. This page shows the API.
 
+<Frame caption="The Videos tab. Open a video to rename or delete it, or click Copy embed on a ready video.">
+  <img src="/images/screenshots/dashboard-videos.png" alt="The Videos tab of a segmnt project: one Processing video and two Ready videos, each ready row with qualities 360p, 720p, 1080p and a Copy embed button." />
+</Frame>
+
 ## Rename a video
 
 `PATCH /v1/projects/{projectId}/videos/{videoId}`
@@ -103,6 +107,10 @@ curl -X DELETE "$BASE/v1/projects/$PROJECT_ID/videos/$VIDEO_ID" \
 ```
 
 Answer: `204`, with no body.
+
+<Frame caption="The Details card on a video page: video ID, status, length, qualities, file size, and the Delete video button.">
+  <img src="/images/screenshots/dashboard-video-details.png" alt="The Details card on a segmnt video page: Video ID vid_9xR4tL, Status Ready, Length 10:13, Qualities 360p 720p 1080p, File size 700 MB, Uploaded Nov 2, 2026, and a Delete video button." />
+</Frame>
 
 What happens:
 

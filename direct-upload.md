@@ -16,6 +16,10 @@ The pre-signed URLs are for upload only. Playback uses separate signed playback
 tokens: see [Create playback tokens on your server](/playback-tokens) and
 [Embed a video on any website](/embed-a-video).
 
+<Frame caption="Direct upload: the four calls, in order. Your server never carries the file.">
+  <img src="/images/diagrams/direct-upload-flow.svg" alt="Four steps: create the upload with POST uploads, PUT each part to its pre-signed URL and keep the ETag, complete the upload with the part numbers and ETags, then wait for ready through the video.ready webhook or polling the video." />
+</Frame>
+
 ## Before you start
 
 - A project ID (`prj_...`) and an API key for that project (`sk_...`).
@@ -538,3 +542,11 @@ Bans, plan limits and the review hold (where it is on) still apply.
 > parts. The browser cannot call `create` or `complete` with an **API key** from
 > your own domain; only the token path above, or our dashboard origin, is
 > allowed.
+
+## Where to go next
+
+- [Quickstart](/quickstart) — the whole path in one sitting: upload, token, embed, `403`.
+- [Create playback tokens on your server](/playback-tokens) — the next call after the video is ready.
+- [Webhooks](/webhooks) — get `video.ready` and `video.failed` on your own endpoint.
+- [Manage videos](/manage-videos) — rename or delete a video.
+- [Errors](/errors) — every error code and what to do about it.

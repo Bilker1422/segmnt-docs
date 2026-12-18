@@ -26,3 +26,9 @@ SMS code, at sign-up or at upload.
   [Accounts, projects and domains](/accounts-and-projects#5-domains).
 - Older guides may mention a phone step. Ignore it. You do not need to call
   any phone step in the API.
+
+## Related pages
+
+- [Phone verification](/phone-verification) — **Not planned**; the old endpoints.
+- [Accounts, projects, API keys and domains](/accounts-and-projects) — sign-in and domains.
+- [How it works and why](/how-it-works) — all the choices in this section.

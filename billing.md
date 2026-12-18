@@ -398,3 +398,10 @@ covered for the day paid plans go on sale: a verified invoice applies the plan
 and the 15% VAT invoice, sequential invoice numbers, idempotent replay, and every
 `400` refusal path. The live Moyasar sandbox run needs sandbox keys, so the
 end-to-end provider call is not run while billing is paused.
+
+## Where to go next
+
+- [Usage and plan limits](/usage-and-limits) — what your plan allows today.
+- [Free plan limits](/how-it-works/free-plan-limits) — what the Free plan includes.
+- [Pilot](/how-it-works/pilot) — how a pilot account starts.
+- [Errors](/errors) — `billing_paused` and the other payment codes.

@@ -43,3 +43,9 @@ today.
 - Export your videos before a plan stops, if you need to keep them.
 - If we cannot send the warning e-mail, we do not delete the videos.
 - See [Account and billing](/billing) for plan states.
+
+## Related pages
+
+- [Manage videos](/manage-videos) — delete a video with the API or the dashboard.
+- [Usage and plan limits](/usage-and-limits) — stored hours on your plan.
+- [How it works and why](/how-it-works) — all the choices in this section.

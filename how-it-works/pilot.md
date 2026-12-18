@@ -37,3 +37,9 @@ higher limits than the Free plan, and it needs no card.
   [Usage and limits](/usage-and-limits).
 - When the 30 days end, the Free limits apply again. You cannot upload more
   while you are over a Free limit. See [Free plan limits](/how-it-works/free-plan-limits).
+
+## Related pages
+
+- [Usage and plan limits](/usage-and-limits) — read your pilot limits and usage.
+- [Feature status](/status) — what works today.
+- [How it works and why](/how-it-works) — all the choices in this section.

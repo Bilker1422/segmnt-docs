@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 340" width="1200" height="340" role="img" aria-labelledby="title desc">
+  <title id="title">From upload to playback</title>
+  <desc id="desc">Five steps: upload the file, encode it once to HLS, wait for ready, create a signed playback token, and embed the player on your verified domain.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#0B5D42"/>
+    </marker>
+    <style>
+      .step-title { font: 600 16px system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; fill: #0F172A; }
+      .step-body { font: 13.5px system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; fill: #475569; }
+      .num { font: 700 14px system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; fill: #FFFFFF; }
+      .caption { font: 13px system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; fill: #64748B; }
+    </style>
+  </defs>
+  <rect width="1200" height="340" fill="#FBFCFA"/>
+  <text x="20" y="38" class="step-title" style="font-size:19px">From upload to playback</text>
+  <text x="20" y="60" class="caption">Each step reads what the one before it produced. Left to right.</text>
+
+  <!-- 1 -->
+  <rect x="20" y="92" width="204" height="210" rx="14" fill="#FFFFFF" stroke="#D6D3CD" stroke-width="1.5"/>
+  <circle cx="50" cy="122" r="15" fill="#0B5D42"/><text x="50" y="127" text-anchor="middle" class="num">1</text>
+  <text x="74" y="127" class="step-title">Upload</text>
+  <text x="38" y="160" class="step-body">Your server or the</text>
+  <text x="38" y="180" class="step-body">dashboard sends the</text>
+  <text x="38" y="200" class="step-body">file to a pre-signed</text>
+  <text x="38" y="220" class="step-body">URL.</text>
+
+  <line x1="228" y1="197" x2="244" y2="197" stroke="#0B5D42" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+  <!-- 2 -->
+  <rect x="250" y="92" width="204" height="210" rx="14" fill="#FFFFFF" stroke="#D6D3CD" stroke-width="1.5"/>
+  <circle cx="280" cy="122" r="15" fill="#0B5D42"/><text x="280" y="127" text-anchor="middle" class="num">2</text>
+  <text x="304" y="127" class="step-title">Encode once</text>
+  <text x="268" y="160" class="step-body">HLS renditions:</text>
+  <text x="268" y="180" class="step-body">360p, 720p, 1080p.</text>
+  <text x="268" y="200" class="step-body">One thumbnail and</text>
+  <text x="268" y="220" class="step-body">review frames.</text>
+
+  <line x1="458" y1="197" x2="474" y2="197" stroke="#0B5D42" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+  <!-- 3 -->
+  <rect x="480" y="92" width="204" height="210" rx="14" fill="#FFFFFF" stroke="#D6D3CD" stroke-width="1.5"/>
+  <circle cx="510" cy="122" r="15" fill="#0B5D42"/><text x="510" y="127" text-anchor="middle" class="num">3</text>
+  <text x="534" y="127" class="step-title">Ready</text>
+  <text x="498" y="160" class="step-body">The video can play.</text>
+  <text x="498" y="180" class="step-body">Your endpoint gets a</text>
+  <text x="498" y="200" class="step-body">signed video.ready</text>
+  <text x="498" y="220" class="step-body">webhook.</text>
+
+  <line x1="688" y1="197" x2="704" y2="197" stroke="#0B5D42" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+  <!-- 4 -->
+  <rect x="710" y="92" width="204" height="210" rx="14" fill="#FFFFFF" stroke="#D6D3CD" stroke-width="1.5"/>
+  <circle cx="740" cy="122" r="15" fill="#0B5D42"/><text x="740" y="127" text-anchor="middle" class="num">4</text>
+  <text x="764" y="127" class="step-title">Token</text>
+  <text x="728" y="160" class="step-body">Your server creates</text>
+  <text x="728" y="180" class="step-body">a signed playback</text>
+  <text x="728" y="200" class="step-body">token for one video</text>
+  <text x="728" y="220" class="step-body">and one domain.</text>
+
+  <line x1="918" y1="197" x2="934" y2="197" stroke="#0B5D42" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+  <!-- 5 -->
+  <rect x="940" y="92" width="204" height="210" rx="14" fill="#FFFFFF" stroke="#D6D3CD" stroke-width="1.5"/>
+  <circle cx="970" cy="122" r="15" fill="#0B5D42"/><text x="970" y="127" text-anchor="middle" class="num">5</text>
+  <text x="994" y="127" class="step-title">Embed</text>
+  <text x="958" y="160" class="step-body">The player loads the</text>
+  <text x="958" y="180" class="step-body">HLS playlist on your</text>
+  <text x="958" y="200" class="step-body">verified domain. A</text>
+  <text x="958" y="220" class="step-body">copied link is 403.</text>
+</svg>

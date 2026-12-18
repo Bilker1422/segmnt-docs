@@ -34,3 +34,9 @@ only after they work in production.
   gets up to 720p.
 - The player picks the quality that fits the screen and the connection.
 - Quality limits come from your plan. See [Free plan limits](/how-it-works/free-plan-limits).
+
+## Related pages
+
+- [How it works and why](/how-it-works) — all the choices in this section.
+- [Usage and plan limits](/usage-and-limits) — the quality limit of your plan.
+- [Feature status](/status) — what works today.

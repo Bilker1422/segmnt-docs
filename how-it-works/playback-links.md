@@ -37,3 +37,9 @@ time it expires and your verified domain. We check it on every request.
   [Playback tokens](/playback-tokens).
 - Verify your domain before you test. Without a verified domain, the video
   does not play.
+
+## Related pages
+
+- [How playback protection works](/playback-protection) — tokens, domains and the CDN checks.
+- [Playback tokens](/playback-tokens) — create a token on your server.
+- [How it works and why](/how-it-works) — all the choices in this section.

@@ -139,3 +139,10 @@ domain. A copied link answers `403` on another domain. See
 
 The free plan works today. Paid plans are **Coming soon**, and checkout is paused.
 See [Plans and payment](/billing) for the plan list and the paid-plan whitelist.
+
+## Where to go next
+
+- [Quickstart](/quickstart) — upload, token, embed, `403`.
+- [Errors](/errors) — every error code and what to do about it.
+- [Glossary](/glossary) — the words segmnt uses.
+- [Feature status](/status) — what is available, beta and coming soon.

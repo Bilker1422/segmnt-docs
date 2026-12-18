@@ -164,3 +164,9 @@ the text.
 
 This behaviour is not on for customers yet. Our own tests cover it, and we
 re-run them after every change.
+
+## Where to go next
+
+- [Reports and video review](/reports-and-review) — how we handle a report and a held video.
+- [Webhooks](/webhooks) — the `video.held` and `video.removed` events.
+- [Feature status](/status) — what is available today.

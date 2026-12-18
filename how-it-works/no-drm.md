@@ -27,3 +27,9 @@ describe our protections as DRM.
 - If you need DRM, this version does not meet that need.
 - Our protections make casual copying and link sharing harder. They do not stop
   someone who has access to the video.
+
+## Related pages
+
+- [Playback protection](/playback-protection) — what the token and domain lock stop.
+- [Feature status](/status) — what works today.
+- [How it works and why](/how-it-works) — all the choices in this section.

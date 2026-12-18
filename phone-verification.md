@@ -29,3 +29,8 @@ answer `503 sms_not_configured`. Do not build on them. They may be removed.
 If you see an older guide or code sample that uses these endpoints, ignore it.
 
 This guide is written in simple English.
+
+## Where to go next
+
+- [Accounts, projects, API keys and domains](/accounts-and-projects) — sign-in and the verified-domain gate.
+- [Feature status](/status) — phone verification is **Not planned**.

@@ -63,6 +63,7 @@
           {
             "group": "Integrate",
             "pages": [
+              "integrations-overview",
               "integration-guide",
               "direct-upload",
               "organizations",
