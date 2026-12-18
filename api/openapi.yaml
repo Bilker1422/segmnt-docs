@@ -58,6 +58,11 @@ tags:
       receiver and upload a short video.
   - name: Usage
     description: Stored and watched time.
+  - name: Original move
+    description: |
+      Moving each new original upload to the customer's own Amazon S3 or Google
+      Cloud Storage bucket (Pro and Agency). The HLS renditions, playlists,
+      thumbnails and playback are unchanged. Included in the plan; no add-on.
   - name: Billing
     description: Plans, checkout and the paid-plan whitelist.
   - name: System
@@ -1967,6 +1972,148 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '404':
           $ref: '#/components/responses/NotFound'
+  /v1/projects/{projectId}/original-destination:
+    parameters:
+      - $ref: '#/components/parameters/ProjectId'
+    get:
+      tags:
+        - Original move
+      operationId: getOriginalDestination
+      summary: Get the project's original-move destination
+      description: |
+        The S3 or GCS bucket this project's new original uploads move to.
+        Included in the Pro and Agency plans; a Free, Starter or other plan
+        gets `403 feature_not_available`. Works with an API key bound to the
+        project or a dashboard session. Never returns credential material: the
+        masked `credentialLabel` only.
+      responses:
+        '200':
+          description: The saved destination without secrets.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OriginalDestination'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: The plan does not include original moves (`code` is `feature_not_available`), or the session role may not do that.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags:
+        - Original move
+      operationId: putOriginalDestination
+      summary: Save or replace the project's original-move destination
+      description: |
+        Validates the input, runs the live connection test (bucket and
+        region/location, encryption, private-only, write probe and metadata
+        read) and saves only when every check passes. On failure answers `400`
+        with `code: connection_test_failed` and the per-check results in
+        `checks`; nothing is stored. Sending a new key replaces the old one
+        only when the same test passes. Credentials are write-only.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OriginalDestinationInput'
+      responses:
+        '200':
+          description: Destination saved and tested.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OriginalDestination'
+        '400':
+          description: Invalid input, or the connection test failed (`code` is `connection_test_failed` with `checks`).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/OriginalDestinationTestFailure'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: The plan does not include original moves (`code` is `feature_not_available`), or the session role may not write.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Credential encryption is not configured (`code` is `backup_creds_not_configured`).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+    delete:
+      tags:
+        - Original move
+      operationId: deleteOriginalDestination
+      summary: Disconnect the project's original-move destination
+      description: |
+        Scrubs the stored credentials at once and stops new moves. Queued and
+        waiting moves are skipped and their monthly reservation released. Files
+        already copied to the bucket are untouched: we never delete in the
+        customer's bucket. The row is pruned 30 days later.
+      responses:
+        '204':
+          description: Disconnected.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: The plan does not include original moves (`code` is `feature_not_available`), or the session role may not write.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /v1/projects/{projectId}/original-destination/test:
+    parameters:
+      - $ref: '#/components/parameters/ProjectId'
+    post:
+      tags:
+        - Original move
+      operationId: testOriginalDestination
+      summary: Re-run the connection checks on the saved destination
+      description: |
+        Runs the same checks as `PUT` against the saved configuration and
+        credentials. On success the destination becomes `active` (or stays
+        `paused` when disabled) and failed moves for the project are re-queued;
+        on failure it becomes `error` with `lastError`. The response is `200`
+        with `ok: false` and the per-check results when a check fails.
+      responses:
+        '200':
+          description: The per-check results.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OriginalDestinationTestResult'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: The plan does not include original moves (`code` is `feature_not_available`), or the session role may not write.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          description: The saved credentials could not be read (`code` is `credentials_unreadable`); replace the key.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Credential encryption is not configured (`code` is `backup_creds_not_configured`).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /v1/billing/plan:
     get:
       tags:
@@ -2301,6 +2448,48 @@ webhooks:
       x-mint:
         metadata:
           description: Sent when a video is removed. It is deleted, so its URL answers 404 and playback stops.
+  video.original_moved:
+    post:
+      tags:
+        - Webhooks
+      operationId: onVideoOriginalMoved
+      summary: The original was copied to the customer's bucket, verified, and our copy deleted
+      description: |
+        The video's original upload now lives in the customer's own bucket
+        under `<prefix><projectId>/<videoId>/original`. `data.video.originalMove`
+        and `data.originalMove` carry the state, objectKey, bytes, sha256 and
+        movedAt.
+      parameters:
+        - $ref: '#/components/parameters/WebhookSignature'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WebhookEvent'
+      responses:
+        '200':
+          $ref: '#/components/responses/WebhookReceived'
+  video.original_move_failed:
+    post:
+      tags:
+        - Webhooks
+      operationId: onVideoOriginalMoveFailed
+      summary: The original could not be moved yet and we are retrying; the original is safe with us
+      description: |
+        The copy or its verification failed and the move is being retried. Our
+        original is kept. `data.originalMove.error` carries a safe error code.
+      parameters:
+        - $ref: '#/components/parameters/WebhookSignature'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WebhookEvent'
+      responses:
+        '200':
+          $ref: '#/components/responses/WebhookReceived'
 components:
   securitySchemes:
     apiKey:
@@ -3170,6 +3359,11 @@ components:
           oneOf:
             - $ref: '#/components/schemas/Timestamp'
             - type: 'null'
+        originalMove:
+          description: The original-move state of this video, or `null` when no move was planned.
+          oneOf:
+            - $ref: '#/components/schemas/OriginalMove'
+            - type: 'null'
     VideoList:
       type: object
       required:
@@ -3292,6 +3486,8 @@ components:
         - video.failed
         - video.held
         - video.removed
+        - video.original_moved
+        - video.original_move_failed
     WebhookEndpoint:
       type: object
       required:
@@ -3350,6 +3546,10 @@ components:
           properties:
             video:
               $ref: '#/components/schemas/Video'
+            originalMove:
+              description: The video's original-move state when one exists. Included on every event once a move row exists, including `video.original_moved` and `video.original_move_failed`.
+              allOf:
+                - $ref: '#/components/schemas/OriginalMove'
             reason:
               type: string
               description: |
@@ -3480,6 +3680,8 @@ components:
               type:
                 - integer
                 - 'null'
+        originalMoves:
+          $ref: '#/components/schemas/OriginalMovesUsage'
     PlanId:
       type: string
       description: Plan names and prices are subject to change. Examples are not real plans.
@@ -3627,6 +3829,13 @@ components:
                 billed overage: Free, Starter and Pilot (by invitation) stop playback at the
                 limit, so they always report `0`. Pro and Agency never stop
                 playback at this point.
+        features:
+          type: object
+          required:
+            - originalMove
+          properties:
+            originalMove:
+              $ref: '#/components/schemas/OriginalMoveFeature'
     UsageSummary:
       type: object
       required:
@@ -3851,3 +4060,234 @@ components:
           type: string
         reason:
           type: string
+    OriginalDestinationProvider:
+      type: string
+      enum:
+        - s3
+        - gcs
+    OriginalDestinationStatus:
+      type: string
+      enum:
+        - active
+        - error
+        - paused
+    OriginalDestination:
+      type: object
+      required:
+        - provider
+        - bucket
+        - region
+        - prefix
+        - status
+        - enabled
+        - credentialLabel
+        - lastTestAt
+        - lastError
+        - createdAt
+        - updatedAt
+      properties:
+        provider:
+          $ref: '#/components/schemas/OriginalDestinationProvider'
+        bucket:
+          type: string
+          examples:
+            - courses-originals
+        region:
+          type: string
+          description: AWS region from the allowed commercial list, or a Google Cloud storage location.
+          examples:
+            - me-central-1
+        prefix:
+          type: string
+          description: Key prefix, always with a trailing slash (default `segmnt/`).
+          examples:
+            - segmnt/
+        status:
+          $ref: '#/components/schemas/OriginalDestinationStatus'
+        enabled:
+          type: boolean
+        credentialLabel:
+          type:
+            - string
+            - 'null'
+          description: Masked label only — the access key id prefix or the service account e-mail. Never the secret.
+          examples:
+            - AKIA…MPLE
+        lastTestAt:
+          oneOf:
+            - $ref: '#/components/schemas/Timestamp'
+            - type: 'null'
+        lastError:
+          type:
+            - string
+            - 'null'
+        createdAt:
+          $ref: '#/components/schemas/Timestamp'
+        updatedAt:
+          $ref: '#/components/schemas/Timestamp'
+    S3Credentials:
+      type: object
+      additionalProperties: false
+      required:
+        - accessKeyId
+        - secretAccessKey
+      properties:
+        accessKeyId:
+          type: string
+          description: IAM user access key id limited to the bucket and prefix.
+        secretAccessKey:
+          type: string
+          description: Write-only. Never returned by the API.
+    GCSServiceAccountKey:
+      type: object
+      description: |
+        The Google Cloud service-account JSON key (as downloaded from Google
+        Cloud) with a custom role on this bucket only. `client_email` and
+        `private_key` are required; the other key-file fields are accepted.
+      required:
+        - client_email
+        - private_key
+      properties:
+        type:
+          type: string
+          enum:
+            - service_account
+        client_email:
+          type: string
+          format: email
+        private_key:
+          type: string
+          description: Write-only PEM private key. Never returned by the API.
+    OriginalDestinationInput:
+      type: object
+      additionalProperties: false
+      required:
+        - provider
+        - bucket
+        - region
+        - credentials
+      properties:
+        provider:
+          $ref: '#/components/schemas/OriginalDestinationProvider'
+        bucket:
+          type: string
+        region:
+          type: string
+        prefix:
+          type: string
+          description: Optional key prefix, normalized with a trailing slash (default `segmnt/`); at most 128 characters, no `..`.
+        credentials:
+          oneOf:
+            - $ref: '#/components/schemas/S3Credentials'
+            - $ref: '#/components/schemas/GCSServiceAccountKey'
+        enabled:
+          type: boolean
+          default: true
+    ConnectionCheck:
+      type: object
+      required:
+        - name
+        - ok
+        - message
+      properties:
+        name:
+          type: string
+          enum:
+            - credentials
+            - bucket_exists
+            - bucket_region
+            - encryption
+            - private_access
+            - write_probe
+            - metadata_read
+        ok:
+          type: boolean
+        message:
+          type: string
+          description: Plain-English result. Never contains a credential.
+    OriginalDestinationTestResult:
+      type: object
+      required:
+        - ok
+        - checks
+      properties:
+        ok:
+          type: boolean
+        checks:
+          type: array
+          items:
+            $ref: '#/components/schemas/ConnectionCheck'
+    OriginalDestinationTestFailure:
+      allOf:
+        - $ref: '#/components/schemas/Problem'
+        - type: object
+          required:
+            - checks
+          properties:
+            checks:
+              type: array
+              items:
+                $ref: '#/components/schemas/ConnectionCheck'
+    OriginalMoveState:
+      type: string
+      enum:
+        - pending
+        - copying
+        - copied
+        - moved
+        - failed
+        - limit_reached
+        - held
+        - skipped
+    OriginalMove:
+      type: object
+      required:
+        - state
+      properties:
+        state:
+          $ref: '#/components/schemas/OriginalMoveState'
+        objectKey:
+          type: string
+          description: Where the original is stored in the customer's bucket, once known.
+        bytes:
+          type: integer
+        sha256:
+          type: string
+        movedAt:
+          $ref: '#/components/schemas/Timestamp'
+        error:
+          type: string
+          description: Safe error code when the move failed or was skipped.
+    OriginalMovesUsage:
+      type: object
+      required:
+        - month
+        - allowanceSeconds
+        - usedSeconds
+        - remainingSeconds
+        - notMovedCount
+      properties:
+        month:
+          type: string
+          description: The UTC month, `YYYY-MM`.
+          examples:
+            - 2026-12
+        allowanceSeconds:
+          type: integer
+          description: The month's allowed seconds — the plan's included upload hours, x3 with the upload Pay-As-You-Go meter on. Zero when the plan does not include the feature.
+        usedSeconds:
+          type: integer
+          description: Reserved by queued moves plus moved seconds this month.
+        remainingSeconds:
+          type: integer
+        notMovedCount:
+          type: integer
+          description: This project's videos not moved because the monthly limit was reached.
+    OriginalMoveFeature:
+      type: object
+      required:
+        - available
+      properties:
+        available:
+          type: boolean
+          description: True on Pro and Agency (active plan); no add-on switch.
